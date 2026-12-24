@@ -110,22 +110,6 @@ defineProps<{
             :key="index"
             v-bind="link"
           />
-          <UBadge
-            color="success"
-            variant="subtle"
-            size="lg"
-            class="gap-2 rounded-full px-3 py-1.5 font-normal"
-          >
-            <span class="relative flex size-2">
-              <span
-                class="absolute inline-flex size-full rounded-full opacity-75 bg-success animate-ping"
-              />
-              <span
-                class="relative inline-flex size-2 scale-90 rounded-full bg-success"
-              />
-            </span>
-            <span>{{ global.available ? 'Disponible pour de nouveaux projets' : 'Non disponible' }}</span>
-          </UBadge>
         </div>
       </Motion>
 

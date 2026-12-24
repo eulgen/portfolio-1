@@ -38,12 +38,6 @@ defineOgImage('Portfolio', { title, description })
             alt="Brice Jordan Tchuengwe Ndengwe"
             class="relative size-36 sm:size-44 lg:size-52 rounded-2xl ring-4 ring-white dark:ring-neutral-900 shadow-2xl object-cover"
           >
-          <div class="absolute -bottom-2 -right-2 bg-emerald-500 text-white rounded-full p-1.5 shadow-lg border-2 border-white dark:border-neutral-900 flex items-center justify-center" title="Disponible pour de nouveaux projets">
-            <span class="relative flex size-3">
-              <span class="absolute inline-flex size-full rounded-full bg-white opacity-75 animate-ping" />
-              <UIcon name="i-lucide-check-circle-2" class="relative size-3 text-white" />
-            </span>
-          </div>
         </div>
 
         <!-- Content & Phrasing -->

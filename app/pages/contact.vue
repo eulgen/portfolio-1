@@ -120,22 +120,6 @@ function handleSubmit() {
                   </ULink>
                 </div>
               </div>
-
-              <!-- Availability Badge -->
-              <div class="pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
-                <UBadge
-                  color="success"
-                  variant="subtle"
-                  size="md"
-                  class="gap-2 rounded-full px-3 py-1.5 w-full justify-center"
-                >
-                  <span class="relative flex size-2">
-                    <span class="absolute inline-flex size-full rounded-full bg-success opacity-75 animate-ping" />
-                    <span class="relative inline-flex size-2 scale-90 rounded-full bg-success" />
-                  </span>
-                  <span>Disponible pour de nouveaux projets</span>
-                </UBadge>
-              </div>
             </div>
           </div>
         </div>
