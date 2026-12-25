@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const { global } = useAppConfig()
+import { SOCIAL_ICONS } from '~/utils/adminTypes'
+
+const portfolio = await usePortfolio()
+const profile = computed(() => portfolio.value.profile)
 
 useSeoMeta({
   title: 'Contact - Brice Jordan Tchuengwe Ndengwe',
@@ -61,12 +64,20 @@ function handleSubmit() {
               <!-- Email -->
               <div class="flex items-start gap-3 text-sm">
                 <div class="p-2.5 rounded-xl bg-primary-500/10 text-primary mt-0.5">
-                  <UIcon name="i-lucide-mail" class="size-4" />
+                  <UIcon
+                    name="i-lucide-mail"
+                    class="size-4"
+                  />
                 </div>
                 <div>
-                  <p class="text-xs text-muted font-medium">Email</p>
-                  <ULink :to="`mailto:ndengbrice@gmail.com`" class="font-medium text-highlighted hover:underline">
-                    ndengbrice@gmail.com
+                  <p class="text-xs text-muted font-medium">
+                    Email
+                  </p>
+                  <ULink
+                    :to="`mailto:${profile.email}`"
+                    class="font-medium text-highlighted hover:underline"
+                  >
+                    {{ profile.email }}
                   </ULink>
                 </div>
               </div>
@@ -74,12 +85,20 @@ function handleSubmit() {
               <!-- Phone -->
               <div class="flex items-start gap-3 text-sm">
                 <div class="p-2.5 rounded-xl bg-success-500/10 text-success mt-0.5">
-                  <UIcon name="i-lucide-phone" class="size-4" />
+                  <UIcon
+                    name="i-lucide-phone"
+                    class="size-4"
+                  />
                 </div>
                 <div>
-                  <p class="text-xs text-muted font-medium">Téléphone</p>
-                  <ULink to="tel:+237673349218" class="font-medium text-highlighted hover:underline">
-                    (+237) 673349218
+                  <p class="text-xs text-muted font-medium">
+                    Téléphone
+                  </p>
+                  <ULink
+                    :to="`tel:${profile.phone.replace(/[^+\d]/g, '')}`"
+                    class="font-medium text-highlighted hover:underline"
+                  >
+                    {{ profile.phone }}
                   </ULink>
                 </div>
               </div>
@@ -87,36 +106,43 @@ function handleSubmit() {
               <!-- Location -->
               <div class="flex items-start gap-3 text-sm">
                 <div class="p-2.5 rounded-xl bg-warning-500/10 text-warning mt-0.5">
-                  <UIcon name="i-lucide-map-pin" class="size-4" />
+                  <UIcon
+                    name="i-lucide-map-pin"
+                    class="size-4"
+                  />
                 </div>
                 <div>
-                  <p class="text-xs text-muted font-medium">Localisation</p>
-                  <p class="font-medium text-highlighted">Douala, Cameroun</p>
+                  <p class="text-xs text-muted font-medium">
+                    Localisation
+                  </p>
+                  <p class="font-medium text-highlighted">
+                    {{ profile.location }}
+                  </p>
                 </div>
               </div>
 
-              <!-- LinkedIn -->
-              <div class="flex items-start gap-3 text-sm">
+              <!-- Réseaux sociaux -->
+              <div
+                v-for="social in profile.socials"
+                :key="social.id"
+                class="flex items-start gap-3 text-sm"
+              >
                 <div class="p-2.5 rounded-xl bg-info-500/10 text-info mt-0.5">
-                  <UIcon name="i-simple-icons-linkedin" class="size-4" />
+                  <UIcon
+                    :name="SOCIAL_ICONS[social.network] || 'i-lucide-link'"
+                    class="size-4"
+                  />
                 </div>
-                <div>
-                  <p class="text-xs text-muted font-medium">LinkedIn</p>
-                  <ULink to="https://www.linkedin.com/in/brice-tchuengwe-b55150215" target="_blank" class="font-medium text-highlighted hover:underline">
-                    linkedin.com/in/brice-tchuengwe-b55150215
-                  </ULink>
-                </div>
-              </div>
-
-              <!-- GitHub -->
-              <div class="flex items-start gap-3 text-sm">
-                <div class="p-2.5 rounded-xl bg-neutral-500/10 text-neutral mt-0.5">
-                  <UIcon name="i-simple-icons-github" class="size-4" />
-                </div>
-                <div>
-                  <p class="text-xs text-muted font-medium">GitHub</p>
-                  <ULink to="https://github.com/eulgen" target="_blank" class="font-medium text-highlighted hover:underline">
-                    github.com/eulgen
+                <div class="min-w-0">
+                  <p class="text-xs text-muted font-medium">
+                    {{ social.network }}
+                  </p>
+                  <ULink
+                    :to="social.url"
+                    target="_blank"
+                    class="font-medium text-highlighted hover:underline break-all"
+                  >
+                    {{ social.url.replace(/^https?:\/\/(www\.)?/, '') }}
                   </ULink>
                 </div>
               </div>
@@ -134,13 +160,19 @@ function handleSubmit() {
               Remplissez le formulaire ci-dessous et je vous répondrai dans les plus brefs délais.
             </p>
 
-            <div v-if="submitted" class="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success text-sm space-y-2 mb-6">
+            <div
+              v-if="submitted"
+              class="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success text-sm space-y-2 mb-6"
+            >
               <div class="flex items-center gap-2 font-semibold">
-                <UIcon name="i-lucide-check-circle" class="size-5" />
+                <UIcon
+                  name="i-lucide-check-circle"
+                  class="size-5"
+                />
                 <span>Message envoyé !</span>
               </div>
               <p>Merci pour votre message. Je vous recontacterai rapidement.</p>
-              <UButton
+              <AppButton
                 size="xs"
                 color="success"
                 variant="subtle"
@@ -149,7 +181,11 @@ function handleSubmit() {
               />
             </div>
 
-            <form v-else class="space-y-5" @submit.prevent="handleSubmit">
+            <form
+              v-else
+              class="space-y-5"
+              @submit.prevent="handleSubmit"
+            >
               <!-- Full Name -->
               <div class="space-y-1.5">
                 <label class="block text-sm font-medium text-highlighted">
@@ -209,7 +245,7 @@ function handleSubmit() {
 
               <!-- Submit button -->
               <div class="pt-2">
-                <UButton
+                <AppButton
                   type="submit"
                   color="primary"
                   size="lg"

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+const portfolio = await usePortfolio()
+const profile = computed(() => portfolio.value.profile)
+
 const { data: page } = await useAsyncData('about', () => {
   return queryCollection('about').first()
 })
@@ -26,7 +29,10 @@ defineOgImage('Portfolio', { title, description })
 </script>
 
 <template>
-  <UPage v-if="page" class="space-y-10 sm:space-y-14 py-6 sm:py-10">
+  <UPage
+    v-if="page"
+    class="space-y-10 sm:space-y-14 py-6 sm:py-10"
+  >
     <!-- Hero Section Premium & Épurée -->
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-100/80 via-neutral-50/40 to-transparent dark:from-neutral-900/90 dark:via-neutral-900/40 dark:to-transparent p-6 sm:p-10 lg:p-12 shadow-sm mb-10">
       <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
@@ -34,8 +40,8 @@ defineOgImage('Portfolio', { title, description })
         <div class="relative shrink-0 group">
           <div class="absolute -inset-1.5 rounded-3xl bg-gradient-to-r from-primary-500 via-sky-400 to-indigo-500 opacity-30 blur-lg transition duration-500 group-hover:opacity-75" />
           <img
-            :src="page.image || '/hero/photo-2.jpg'"
-            alt="Brice Jordan Tchuengwe Ndengwe"
+            :src="profile.photo"
+            :alt="profile.fullName"
             class="relative size-36 sm:size-44 lg:size-52 rounded-2xl ring-4 ring-white dark:ring-neutral-900 shadow-2xl object-cover"
           >
         </div>
@@ -44,16 +50,40 @@ defineOgImage('Portfolio', { title, description })
         <div class="flex-1 text-center lg:text-left space-y-5">
           <!-- Badges de Status -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-            <UBadge color="primary" variant="subtle" size="md" class="rounded-full px-3 py-1 gap-1.5 font-medium">
-              <UIcon name="i-lucide-map-pin" class="size-4" />
-              <span>{{ content.location || 'Douala, Cameroun' }}</span>
+            <UBadge
+              color="primary"
+              variant="subtle"
+              size="md"
+              class="rounded-full px-3 py-1 gap-1.5 font-medium"
+            >
+              <UIcon
+                name="i-lucide-map-pin"
+                class="size-4"
+              />
+              <span>{{ profile.location }}</span>
             </UBadge>
-            <UBadge color="neutral" variant="subtle" size="md" class="rounded-full px-3 py-1 gap-1.5 font-medium">
-              <UIcon name="i-lucide-graduation-cap" class="size-4" />
+            <UBadge
+              color="neutral"
+              variant="subtle"
+              size="md"
+              class="rounded-full px-3 py-1 gap-1.5 font-medium"
+            >
+              <UIcon
+                name="i-lucide-graduation-cap"
+                class="size-4"
+              />
               <span>{{ content.badge || 'Master II EST LaSalle' }}</span>
             </UBadge>
-            <UBadge color="success" variant="soft" size="md" class="rounded-full px-3 py-1 gap-1.5 font-medium">
-              <UIcon name="i-lucide-briefcase" class="size-4" />
+            <UBadge
+              color="success"
+              variant="soft"
+              size="md"
+              class="rounded-full px-3 py-1 gap-1.5 font-medium"
+            >
+              <UIcon
+                name="i-lucide-briefcase"
+                class="size-4"
+              />
               <span>Digital House International</span>
             </UBadge>
           </div>
@@ -68,13 +98,19 @@ defineOgImage('Portfolio', { title, description })
             {{ page.description }}
           </p>
 
-          <div v-if="content.pitch" class="prose dark:prose-invert max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal">
-            <MDC :value="content.pitch" unwrap="p" />
+          <div
+            v-if="content.pitch"
+            class="prose dark:prose-invert max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal"
+          >
+            <MDC
+              :value="content.pitch"
+              unwrap="p"
+            />
           </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-3">
-            <UButton
+            <AppButton
               to="/contact"
               color="primary"
               size="lg"
@@ -82,8 +118,8 @@ defineOgImage('Portfolio', { title, description })
               class="rounded-xl px-6 shadow-md hover:shadow-lg transition-all"
             >
               Me contacter
-            </UButton>
-            <UButton
+            </AppButton>
+            <AppButton
               to="/cv.pdf"
               target="_blank"
               color="neutral"
@@ -93,13 +129,16 @@ defineOgImage('Portfolio', { title, description })
               class="rounded-xl px-6"
             >
               Télécharger mon CV
-            </UButton>
+            </AppButton>
           </div>
         </div>
       </div>
 
       <!-- Key Stats Row Glassmorphism -->
-      <div v-if="content.stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 pt-8 border-t border-neutral-200/40 dark:border-neutral-800/40">
+      <div
+        v-if="content.stats"
+        class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 pt-8 border-t border-neutral-200/40 dark:border-neutral-800/40"
+      >
         <div
           v-for="(stat, idx) in content.stats"
           :key="idx"
@@ -127,7 +166,7 @@ defineOgImage('Portfolio', { title, description })
         Transformons vos idées en applications robustes et évolutives. Discutons de vos besoins en développement Spring Boot, Nuxt.js ou architecture logicielle.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-        <UButton
+        <AppButton
           to="/contact"
           color="primary"
           size="lg"
@@ -135,8 +174,8 @@ defineOgImage('Portfolio', { title, description })
           class="rounded-xl px-7 shadow-md"
         >
           Démarrer un échange
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           to="/projects"
           color="neutral"
           variant="ghost"
@@ -145,7 +184,7 @@ defineOgImage('Portfolio', { title, description })
           class="rounded-xl px-6"
         >
           Explorer mes projets
-        </UButton>
+        </AppButton>
       </div>
     </section>
   </UPage>

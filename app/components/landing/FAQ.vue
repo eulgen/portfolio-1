@@ -8,7 +8,7 @@ const props = defineProps<{
 const categories = computed(() => props.page.faq?.categories || [])
 
 const tabItems = computed(() => {
-  return categories.value.map((cat) => ({
+  return categories.value.map(cat => ({
     label: cat.title,
     key: cat.title.toLowerCase(),
     questions: cat.questions
@@ -82,4 +82,3 @@ const tabItems = computed(() => {
     </div>
   </UPageSection>
 </template>
-

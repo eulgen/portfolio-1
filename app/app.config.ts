@@ -1,8 +1,8 @@
 export default defineAppConfig({
   global: {
     picture: {
-      dark: '/avatar.png',
-      light: '/avatar.png',
+      dark: '/hero/photo-2.jpg',
+      light: '/hero/photo-2.jpg',
       alt: 'Brice Jordan Tchuengwe Ndengwe'
     },
     meetingLink: 'https://cal.com/',

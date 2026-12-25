@@ -1,58 +1,6 @@
 <script setup lang="ts">
-const categories = [
-  {
-    title: 'Backend & Langages',
-    description: 'Conception d\'APIs robustes, microservices et logique serveur',
-    icon: 'i-lucide-server',
-    color: 'primary',
-    skills: [
-      { name: 'Java', icon: 'i-simple-icons-openjdk', highlight: true },
-      { name: 'Spring Boot', icon: 'i-simple-icons-spring', highlight: true },
-      { name: 'Python', icon: 'i-simple-icons-python', highlight: false },
-      { name: 'FastAPI', icon: 'i-simple-icons-fastapi', highlight: false },
-      { name: 'Node.js', icon: 'i-simple-icons-nodedotjs', highlight: false },
-      { name: 'Express.js', icon: 'i-simple-icons-express', highlight: false }
-    ]
-  },
-  {
-    title: 'Frontend & Web UI',
-    description: 'Interfaces réactives, modernes et optimisées pour le SEO',
-    icon: 'i-lucide-layout-template',
-    color: 'info',
-    skills: [
-      { name: 'Nuxt.js', icon: 'i-simple-icons-nuxtdotjs', highlight: true },
-      { name: 'Vue.js', icon: 'i-simple-icons-vuedotjs', highlight: true },
-      { name: 'TypeScript', icon: 'i-simple-icons-typescript', highlight: true },
-      { name: 'React', icon: 'i-simple-icons-react', highlight: false },
-      { name: 'Next.js', icon: 'i-simple-icons-nextdotjs', highlight: false }
-    ]
-  },
-  {
-    title: 'Bases de Données & Persistance',
-    description: 'Modélisation, schémas versionnés et requêtes optimisées',
-    icon: 'i-lucide-database',
-    color: 'success',
-    skills: [
-      { name: 'MySQL', icon: 'i-simple-icons-mysql', highlight: true },
-      { name: 'Spring Data JPA', icon: 'i-lucide-database', highlight: true },
-      { name: 'Flyway', icon: 'i-lucide-file-code-2', highlight: true },
-      { name: 'MongoDB', icon: 'i-simple-icons-mongodb', highlight: false },
-      { name: 'MariaDB', icon: 'i-simple-icons-mariadb', highlight: false }
-    ]
-  },
-  {
-    title: 'DevOps & Qualité',
-    description: 'Conteneurisation, documentation API et suite de tests unitaires',
-    icon: 'i-lucide-box',
-    color: 'warning',
-    skills: [
-      { name: 'Docker', icon: 'i-simple-icons-docker', highlight: true },
-      { name: 'Git & GitHub', icon: 'i-simple-icons-github', highlight: true },
-      { name: 'Swagger / OpenAPI', icon: 'i-simple-icons-swagger', highlight: false },
-      { name: 'JUnit 5 & Mockito', icon: 'i-lucide-check-circle-2', highlight: false }
-    ]
-  }
-]
+const portfolio = await usePortfolio()
+const categories = computed(() => portfolio.value.skillCategories)
 </script>
 
 <template>
@@ -78,7 +26,10 @@ const categories = [
           <!-- Category Header -->
           <div class="flex items-center gap-3">
             <div class="p-2.5 rounded-xl bg-primary-500/10 text-primary">
-              <UIcon :name="category.icon" class="size-5" />
+              <UIcon
+                :name="category.icon"
+                class="size-5"
+              />
             </div>
             <div>
               <h3 class="text-base lg:text-lg font-semibold text-highlighted">
@@ -100,7 +51,10 @@ const categories = [
               size="md"
               class="gap-2 rounded-lg py-1.5 px-3 font-normal transition-transform hover:scale-105"
             >
-              <UIcon :name="skill.icon" class="size-4" />
+              <UIcon
+                :name="skill.icon"
+                class="size-4"
+              />
               <span>{{ skill.name }}</span>
             </UBadge>
           </div>

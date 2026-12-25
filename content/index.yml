@@ -92,10 +92,6 @@ experience:
 # ou demande une courte citation à un responsable de Descriptor / Marisa / DHI.
 testimonials: []
 
-blog:
-  title: "Blog"
-  description: "Notes techniques sur l'architecture backend, mes choix de conception, et ce que j'apprends en construisant findMe."
-
 faq:
   title: "Questions fréquentes"
   description: "Ce qu'on me demande le plus souvent."
