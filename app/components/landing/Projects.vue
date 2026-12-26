@@ -1,7 +1,8 @@
 <script setup lang="ts">
-const { data: projects } = await useAsyncData('landing-projects', () =>
-  queryCollection('projects').order('date', 'DESC').limit(4).all()
-)
+const portfolio = await usePortfolio()
+const projects = computed(() => [...portfolio.value.projects]
+  .sort((a, b) => b.start.localeCompare(a.start))
+  .slice(0, 4))
 </script>
 
 <template>
@@ -38,12 +39,18 @@ const { data: projects } = await useAsyncData('landing-projects', () =>
                 size="xs"
                 class="backdrop-blur-md bg-black/60 text-white border-0"
               >
-                {{ new Date(project.date).getFullYear() }}
+                {{ project.start.slice(0, 4) }}
               </UBadge>
             </div>
           </div>
 
           <div class="p-5 flex flex-col flex-1 gap-3">
+            <p
+              v-if="project.category"
+              class="text-xs font-medium text-primary"
+            >
+              {{ project.category }}
+            </p>
             <h3 class="text-base lg:text-lg font-semibold text-highlighted group-hover:text-primary transition-colors">
               {{ project.title }}
             </h3>
@@ -68,7 +75,7 @@ const { data: projects } = await useAsyncData('landing-projects', () =>
 
             <!-- Action buttons: GitHub & Demo -->
             <div class="flex items-center gap-2 pt-3 border-t border-neutral-200/60 dark:border-neutral-800/60">
-              <UButton
+              <AppButton
                 v-if="project.github"
                 :to="project.github"
                 target="_blank"
@@ -78,7 +85,7 @@ const { data: projects } = await useAsyncData('landing-projects', () =>
                 icon="i-simple-icons-github"
                 label="Code Source"
               />
-              <UButton
+              <AppButton
                 v-if="project.demo"
                 :to="project.demo"
                 target="_blank"
@@ -86,17 +93,7 @@ const { data: projects } = await useAsyncData('landing-projects', () =>
                 color="primary"
                 variant="solid"
                 icon="i-lucide-external-link"
-                label="Voir Démo"
-              />
-              <UButton
-                v-else-if="project.url && !project.github"
-                :to="project.url"
-                target="_blank"
-                size="xs"
-                color="primary"
-                variant="solid"
-                icon="i-lucide-external-link"
-                label="Visiter"
+                :label="project.platform ? `Démo ${project.platform}` : 'Voir Démo'"
               />
             </div>
           </div>
@@ -106,7 +103,7 @@ const { data: projects } = await useAsyncData('landing-projects', () =>
 
     <!-- Link to all projects page -->
     <div class="flex justify-start pt-4">
-      <UButton
+      <AppButton
         to="/projects"
         color="neutral"
         variant="ghost"

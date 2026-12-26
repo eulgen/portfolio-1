@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { IndexCollectionItem } from '@nuxt/content'
 
-const { footer, global } = useAppConfig()
+const { footer } = useAppConfig()
+const portfolio = await usePortfolio()
+const profile = computed(() => portfolio.value.profile)
 
 defineProps<{
   page: IndexCollectionItem
@@ -33,12 +35,11 @@ defineProps<{
           delay: 0.1
         }"
       >
-        <UColorModeAvatar
-          class="size-18 ring ring-default ring-offset-3 ring-offset-bg"
-          :light="global.picture?.light!"
-          :dark="global.picture?.dark!"
-          :alt="global.picture?.alt!"
-        />
+        <img
+          :src="profile.photo"
+          :alt="profile.fullName"
+          class="size-18 rounded-full object-cover ring ring-default ring-offset-3 ring-offset-bg"
+        >
       </Motion>
     </template>
 
@@ -59,7 +60,7 @@ defineProps<{
           delay: 0.1
         }"
       >
-        {{ page.title }}
+        {{ profile.fullName }} — {{ profile.role }}
       </Motion>
     </template>
 
@@ -80,7 +81,7 @@ defineProps<{
           delay: 0.3
         }"
       >
-        {{ page.description }}
+        {{ profile.description }}
       </Motion>
     </template>
 
@@ -105,27 +106,11 @@ defineProps<{
           v-if="page.hero.links"
           class="flex flex-wrap items-center justify-center gap-3"
         >
-          <UButton
+          <AppButton
             v-for="(link, index) in page.hero.links"
             :key="index"
-            v-bind="link"
+            v-bind="link.to === '/cv.pdf' ? { ...link, to: profile.cv || link.to, target: '_blank' } : link"
           />
-          <UBadge
-            color="success"
-            variant="subtle"
-            size="lg"
-            class="gap-2 rounded-full px-3 py-1.5 font-normal"
-          >
-            <span class="relative flex size-2">
-              <span
-                class="absolute inline-flex size-full rounded-full opacity-75 bg-success animate-ping"
-              />
-              <span
-                class="relative inline-flex size-2 scale-90 rounded-full bg-success"
-              />
-            </span>
-            <span>{{ global.available ? 'Disponible pour de nouveaux projets' : 'Non disponible' }}</span>
-          </UBadge>
         </div>
       </Motion>
 
@@ -149,7 +134,7 @@ defineProps<{
             delay: 0.5 + index * 0.1
           }"
         >
-          <UButton
+          <AppButton
             v-bind="{ size: 'md', color: 'neutral', variant: 'ghost', ...link }"
           />
         </Motion>

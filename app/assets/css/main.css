@@ -23,3 +23,12 @@
     background-color: #474747;
   }
 }
+
+/* Dashboard : curseur « main » sur tous les éléments cliquables (boutons d'icône, liens, interrupteurs) */
+.admin-root :is(button, [role="button"], [role="switch"], summary, select, input[type="color"], input[type="file"], label[for]):not(:disabled) {
+  cursor: pointer;
+}
+
+.admin-root :is(button, [role="button"]):disabled {
+  cursor: not-allowed;
+}

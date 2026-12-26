@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const portfolio = await usePortfolio()
 const { data: page } = await useAsyncData('index', () => {
   return queryCollection('index').first()
 })
@@ -10,12 +11,14 @@ if (!page.value) {
   })
 }
 
+const seoTitle = computed(() => `${portfolio.value.profile.fullName} — ${portfolio.value.profile.role}`)
+
 useSeoMeta({
-  title: page.value?.seo?.title || page.value?.title,
-  ogTitle: page.value?.seo?.title || page.value?.title,
-  description: page.value?.seo?.description || page.value?.description,
-  ogDescription: page.value?.seo?.description || page.value?.description,
-  ogImage: '/hero/photo-1.jpg'
+  title: seoTitle,
+  ogTitle: seoTitle,
+  description: () => portfolio.value.profile.description,
+  ogDescription: () => portfolio.value.profile.description,
+  ogImage: () => portfolio.value.profile.photo
 })
 </script>
 
@@ -32,7 +35,6 @@ useSeoMeta({
     </UPageSection>
     <LandingSkills />
     <LandingProjects />
-    <LandingBlog :page />
     <LandingTestimonials :page />
   </UPage>
 </template>

@@ -5,13 +5,15 @@ defineProps<{
   page: IndexCollectionItem
 }>()
 
-const highlights = [
+const portfolio = await usePortfolio()
+
+const highlights = computed(() => [
   { label: 'Spring Boot & Java', icon: 'i-lucide-server', color: 'primary' },
   { label: 'Architecture Web', icon: 'i-lucide-layers', color: 'info' },
   { label: 'Stage DHI International', icon: 'i-lucide-briefcase', color: 'success' },
-  { label: 'Douala, Cameroun', icon: 'i-lucide-map-pin', color: 'warning' },
+  { label: portfolio.value.profile.location, icon: 'i-lucide-map-pin', color: 'warning' },
   { label: 'Objectif CTO (3 ans)', icon: 'i-lucide-rocket', color: 'primary' }
-]
+])
 </script>
 
 <template>
@@ -38,7 +40,10 @@ const highlights = [
             size="md"
             class="gap-1.5 rounded-lg py-1 px-2.5"
           >
-            <UIcon :name="item.icon" class="size-4" />
+            <UIcon
+              :name="item.icon"
+              class="size-4"
+            />
             <span>{{ item.label }}</span>
           </UBadge>
         </div>
@@ -46,4 +51,3 @@ const highlights = [
     </template>
   </UPageSection>
 </template>
-

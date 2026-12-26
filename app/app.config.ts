@@ -1,8 +1,8 @@
 export default defineAppConfig({
   global: {
     picture: {
-      dark: '/avatar.png',
-      light: '/avatar.png',
+      dark: '/hero/photo-2.jpg',
+      light: '/hero/photo-2.jpg',
       alt: 'Brice Jordan Tchuengwe Ndengwe'
     },
     meetingLink: 'https://cal.com/',
@@ -23,7 +23,7 @@ export default defineAppConfig({
     }
   },
   footer: {
-    credits: `Built with Nuxt UI • © ${new Date().getFullYear()}`,
+    credits: `Build by Brice • © ${new Date().getFullYear()}`,
     colorMode: false,
     links: [{
       'icon': 'i-simple-icons-github',

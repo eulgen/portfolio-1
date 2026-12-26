@@ -10,9 +10,8 @@ if (!page.value) {
   })
 }
 
-const { data: projects } = await useAsyncData('projects', () => {
-  return queryCollection('projects').all()
-})
+const portfolioData = await usePortfolio()
+const projects = computed(() => [...portfolioData.value.projects].sort((a, b) => b.start.localeCompare(a.start)))
 
 const { global } = useAppConfig()
 
@@ -46,13 +45,13 @@ defineOgImage('Portfolio', { title, description })
           v-if="page.links"
           class="flex items-center gap-2"
         >
-          <UButton
+          <AppButton
             :label="page.links[0]?.label"
             :to="global.meetingLink"
             v-bind="page.links[0]"
           />
-          <UButton
-            :to="`mailto:${global.email}`"
+          <AppButton
+            :to="`mailto:${portfolioData.profile.email}`"
             v-bind="page.links[1]"
           />
         </div>
@@ -82,13 +81,19 @@ defineOgImage('Portfolio', { title, description })
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               >
               <span class="absolute top-3 left-3 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-md backdrop-blur-md">
-                {{ new Date(project.date).getFullYear() }}
+                {{ project.start.slice(0, 4) }}
               </span>
             </div>
 
             <!-- Content column -->
             <div class="w-full md:w-3/5 flex flex-col justify-between gap-4">
               <div class="space-y-2">
+                <p
+                  v-if="project.category"
+                  class="text-xs font-medium text-primary"
+                >
+                  {{ project.category }}
+                </p>
                 <h3 class="text-xl font-bold text-highlighted group-hover:text-primary transition-colors">
                   {{ project.title }}
                 </h3>
@@ -113,7 +118,7 @@ defineOgImage('Portfolio', { title, description })
 
               <!-- Action links: GitHub & Demo -->
               <div class="flex items-center gap-3 pt-3 border-t border-neutral-200/60 dark:border-neutral-800/60">
-                <UButton
+                <AppButton
                   v-if="(project as any).github"
                   :to="(project as any).github"
                   target="_blank"
@@ -123,7 +128,7 @@ defineOgImage('Portfolio', { title, description })
                   icon="i-simple-icons-github"
                   label="GitHub"
                 />
-                <UButton
+                <AppButton
                   v-if="(project as any).demo"
                   :to="(project as any).demo"
                   target="_blank"
@@ -131,17 +136,7 @@ defineOgImage('Portfolio', { title, description })
                   color="primary"
                   variant="solid"
                   icon="i-lucide-external-link"
-                  label="Démo Vercel"
-                />
-                <UButton
-                  v-else-if="project.url && !(project as any).github"
-                  :to="project.url"
-                  target="_blank"
-                  size="sm"
-                  color="primary"
-                  variant="solid"
-                  icon="i-lucide-external-link"
-                  label="Visiter"
+                  :label="(project as any).platform ? `Démo ${(project as any).platform}` : 'Démo'"
                 />
               </div>
             </div>

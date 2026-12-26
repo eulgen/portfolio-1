@@ -10,13 +10,20 @@ RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install dependencies strictly
-RUN pnpm install --frozen-lockfile
+# Connexion lente : peu de téléchargements à la fois, délais longs, paquets gardés d'un essai à l'autre
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm_config_fetch_retries=8 pnpm install --frozen-lockfile --store-dir /pnpm/store \
+    --network-concurrency=3 --fetch-timeout=600000
 
 # Copy application source
 COPY . .
 
 # Cache-buster to force re-running Nuxt build with node-server preset
 ARG BUILD_ID=2
+# Adresse du backend : le relais /api est fixé à la compilation
+ARG API_URL=http://localhost:8080
+ENV API_URL=$API_URL
+
 # Build Nuxt application with Node.js server preset
 RUN pnpm run build
 

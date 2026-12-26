@@ -5,6 +5,9 @@ defineProps<{
   page: IndexCollectionItem
 }>()
 
+const portfolio = await usePortfolio()
+const items = computed(() => [...portfolio.value.experiences].sort((a, b) => b.start.localeCompare(a.start)))
+
 function formatDate(dateInput: Date | string) {
   if (!dateInput) return ''
   const d = new Date(dateInput)
@@ -23,14 +26,17 @@ function formatDate(dateInput: Date | string) {
   >
     <template #description>
       <div class="flex flex-col gap-4">
-        <p v-if="page.experience.description" class="text-sm text-muted text-left">
+        <p
+          v-if="page.experience.description"
+          class="text-sm text-muted text-left"
+        >
           {{ page.experience.description }}
         </p>
 
         <!-- Timeline list -->
         <div class="relative border-l border-neutral-200 dark:border-neutral-800 ml-3 flex flex-col gap-6 pt-2">
           <Motion
-            v-for="(experience, index) in page.experience.items"
+            v-for="(experience, index) in items"
             :key="index"
             :initial="{ opacity: 0, x: -15 }"
             :while-in-view="{ opacity: 1, x: 0 }"
@@ -41,34 +47,34 @@ function formatDate(dateInput: Date | string) {
             <!-- Bullet marker -->
             <span
               class="absolute -left-[7px] top-1 size-3 rounded-full border-2 border-white dark:border-neutral-900 transition-transform group-hover:scale-125"
-              :style="{ backgroundColor: experience.company.color }"
+              :style="{ backgroundColor: experience.color }"
             />
 
             <div class="flex flex-col gap-1 text-left">
               <!-- Date & Company -->
               <div class="flex items-center flex-wrap gap-2 text-xs text-muted">
                 <span class="font-medium text-neutral-600 dark:text-neutral-400 capitalize">
-                  {{ formatDate(experience.date) }}
+                  {{ formatDate(experience.start) }}<template v-if="experience.current || experience.end"> – {{ experience.current ? 'Aujourd\'hui' : formatDate(experience.end) }}</template>
                 </span>
                 <span>•</span>
                 <ULink
-                  :to="experience.company.url !== '#' ? experience.company.url : undefined"
-                  :target="experience.company.url !== '#' ? '_blank' : undefined"
+                  :to="experience.url && experience.url !== '#' ? experience.url : undefined"
+                  :target="experience.url && experience.url !== '#' ? '_blank' : undefined"
                   class="inline-flex items-center gap-1.5 font-semibold hover:underline"
-                  :style="{ color: experience.company.color }"
+                  :style="{ color: experience.color }"
                 >
                   <img
-                    v-if="experience.company.logo && (experience.company.logo.includes('/') || experience.company.logo.includes('.'))"
-                    :src="experience.company.logo"
-                    :alt="experience.company.name"
+                    v-if="experience.logo && (experience.logo.includes('/') || experience.logo.includes('.'))"
+                    :src="experience.logo"
+                    :alt="experience.company"
                     class="size-5 rounded object-cover inline-block shadow-sm"
                   >
                   <UIcon
-                    v-else-if="experience.company.logo"
-                    :name="experience.company.logo"
+                    v-else-if="experience.logo"
+                    :name="experience.logo"
                     class="size-4"
                   />
-                  <span>{{ experience.company.name }}</span>
+                  <span>{{ experience.company }}</span>
                 </ULink>
               </div>
 
@@ -83,4 +89,3 @@ function formatDate(dateInput: Date | string) {
     </template>
   </UPageSection>
 </template>
-

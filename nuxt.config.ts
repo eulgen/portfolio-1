@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const apiUrl = process.env.API_URL || 'http://localhost:8080'
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
@@ -20,6 +22,20 @@ export default defineNuxtConfig({
     experimental: {
       sqliteConnector: 'native'
     }
+  },
+
+  runtimeConfig: {
+    // adresse du backend pour le rendu serveur, surchargée par NUXT_API_URL
+    apiUrl
+  },
+
+  // Relais vers Spring Boot, préfixe par préfixe : Nuxt utilise aussi /api/_…
+  routeRules: {
+    '/api/auth/**': { proxy: `${apiUrl}/api/auth/**` },
+    '/api/admin/**': { proxy: `${apiUrl}/api/admin/**` },
+    '/api/files/**': { proxy: `${apiUrl}/api/files/**` },
+    '/api/portfolio': { proxy: `${apiUrl}/api/portfolio` },
+    '/admin/**': { ssr: false }
   },
 
   compatibilityDate: '2026-06-30',

@@ -25,3 +25,7 @@ logs
 
 # VSC
 .history
+.ship_changes.log
+.ghcli_changes.log
+.ship_watcher.pid
+.ghcli_watcher.pid

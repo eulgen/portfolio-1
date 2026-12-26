@@ -1,5 +1,17 @@
 <script setup lang="ts">
+import { SOCIAL_ICONS } from '~/utils/adminTypes'
+
 const { footer } = useAppConfig()
+const portfolio = await usePortfolio()
+
+const links = computed(() => portfolio.value.profile.socials
+  .filter(s => s.url)
+  .map(s => ({
+    'icon': SOCIAL_ICONS[s.network] || 'i-lucide-link',
+    'to': s.url,
+    'target': '_blank',
+    'aria-label': s.network
+  })))
 </script>
 
 <template>
@@ -12,9 +24,9 @@ const { footer } = useAppConfig()
     </template>
 
     <template #right>
-      <template v-if="footer?.links">
-        <UButton
-          v-for="(link, index) of footer?.links"
+      <template v-if="links.length">
+        <AppButton
+          v-for="(link, index) of links"
           :key="index"
           v-bind="{ size: 'xs', color: 'neutral', variant: 'ghost', ...link }"
         />
