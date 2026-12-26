@@ -35,12 +35,11 @@ defineProps<{
           delay: 0.1
         }"
       >
-        <UColorModeAvatar
-          class="size-18 ring ring-default ring-offset-3 ring-offset-bg"
-          :light="profile.photo"
-          :dark="profile.photo"
+        <img
+          :src="profile.photo"
           :alt="profile.fullName"
-        />
+          class="size-18 rounded-full object-cover ring ring-default ring-offset-3 ring-offset-bg"
+        >
       </Motion>
     </template>
 
@@ -110,7 +109,7 @@ defineProps<{
           <AppButton
             v-for="(link, index) in page.hero.links"
             :key="index"
-            v-bind="link.to === '/cv.pdf' ? { ...link, to: profile.cv || link.to } : link"
+            v-bind="link.to === '/cv.pdf' ? { ...link, to: profile.cv || link.to, target: '_blank' } : link"
           />
         </div>
       </Motion>

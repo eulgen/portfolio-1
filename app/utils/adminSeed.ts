@@ -262,7 +262,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/blog-personnel',
         demo: 'https://blog-five-phi-j4j2cf82x7.vercel.app',
         platform: 'Vercel',
-        date: '2024-06'
+        start: '2024-06',
+        end: '2024-06'
       },
       {
         id: 'p2',
@@ -280,7 +281,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/findme-backend',
         demo: 'https://find-me-iota.vercel.app',
         platform: 'Vercel',
-        date: '2025-06'
+        start: '2025-06',
+        end: '2025-06'
       },
       {
         id: 'p3',
@@ -297,7 +299,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/findme-frontend',
         demo: 'https://find-me-iota.vercel.app',
         platform: 'Vercel',
-        date: '2025-01'
+        start: '2025-01',
+        end: '2025-01'
       },
       {
         id: 'p4',
@@ -314,7 +317,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/IT-Ticket-Manager',
         demo: '',
         platform: '',
-        date: '2024-01'
+        start: '2024-01',
+        end: '2024-01'
       },
       {
         id: 'p5',
@@ -330,7 +334,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/online-bookstore-api',
         demo: '',
         platform: '',
-        date: '2023-06'
+        start: '2023-06',
+        end: '2023-06'
       },
       {
         id: 'p6',
@@ -346,7 +351,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/work-space-reservation',
         demo: '',
         platform: '',
-        date: '2024-01'
+        start: '2024-01',
+        end: '2024-01'
       },
       {
         id: 'p7',
@@ -361,7 +367,8 @@ export function createAdminSeed(): AdminState {
         github: 'https://github.com/eulgen/world-capitals-quiz',
         demo: '',
         platform: '',
-        date: '2023-01'
+        start: '2023-01',
+        end: '2023-01'
       }
     ]
   }

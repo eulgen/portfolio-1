@@ -5,7 +5,7 @@ import type { AdminProfile } from '~/utils/adminTypes'
 definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Profil - Administration' })
 
-const { state } = useAdmin()
+const { state, status, saveProfile } = useAdmin()
 const hydrated = useState<boolean>('admin-hydrated')
 const toast = useToast()
 
@@ -25,8 +25,9 @@ function removeSocial(id: string) {
   draft.value.socials = draft.value.socials.filter(s => s.id !== id)
 }
 
-function save() {
-  state.value.profile = clone(draft.value)
+async function save() {
+  if (!await saveProfile(draft.value)) return
+  draft.value = clone(state.value.profile)
   toast.add({ title: 'Profil enregistré', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
@@ -57,6 +58,7 @@ function cancel() {
         icon="i-lucide-save"
         label="Enregistrer"
         :disabled="!dirty"
+        :loading="status === 'saving'"
       />
     </AdminPageHeader>
 

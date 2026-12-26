@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const portfolio = await usePortfolio()
 const projects = computed(() => [...portfolio.value.projects]
-  .sort((a, b) => b.date.localeCompare(a.date))
+  .sort((a, b) => b.start.localeCompare(a.start))
   .slice(0, 4))
 </script>
 
@@ -39,7 +39,7 @@ const projects = computed(() => [...portfolio.value.projects]
                 size="xs"
                 class="backdrop-blur-md bg-black/60 text-white border-0"
               >
-                {{ new Date(project.date).getFullYear() }}
+                {{ project.start.slice(0, 4) }}
               </UBadge>
             </div>
           </div>

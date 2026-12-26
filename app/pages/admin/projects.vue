@@ -5,7 +5,7 @@ import type { Project } from '~/utils/adminTypes'
 definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Projets - Administration' })
 
-const { state } = useAdmin()
+const { state, saveProject, deleteProject } = useAdmin()
 const toast = useToast()
 
 const search = ref('')
@@ -18,11 +18,11 @@ const filtered = computed(() => {
   return [...state.value.projects]
     .filter(p => categoryFilter.value === 'Toutes' || p.category === categoryFilter.value)
     .filter(p => !q || [p.title, p.description, ...p.tags].some(v => v.toLowerCase().includes(q)))
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => b.start.localeCompare(a.start))
 })
 
 const empty = (): Omit<Project, 'id'> => ({
-  title: '', description: '', image: '', category: PROJECT_CATEGORIES[0]!, tags: [], github: '', demo: '', platform: 'Vercel', date: ''
+  title: '', description: '', image: '', category: PROJECT_CATEGORIES[0]!, tags: [], github: '', demo: '', platform: 'Vercel', start: '', end: ''
 })
 
 const open = ref(false)
@@ -36,16 +36,16 @@ function openForm(project?: Project) {
   open.value = true
 }
 
-function save() {
+async function save() {
   const payload = { ...form, tags: [...form.tags], platform: form.demo ? form.platform : '' }
-  if (editingId.value) {
-    const target = state.value.projects.find(p => p.id === editingId.value)
-    if (target) Object.assign(target, payload)
-  } else {
-    state.value.projects.push({ id: uid('p'), ...payload })
+  if (payload.end && payload.end < payload.start) {
+    toast.add({ title: 'Période invalide', description: 'La fin doit être postérieure au début.', color: 'error' })
+    return
   }
+  const id = editingId.value
+  if (!await saveProject(id, payload)) return
   open.value = false
-  toast.add({ title: editingId.value ? 'Projet modifié' : 'Projet créé', color: 'success', icon: 'i-lucide-check-circle' })
+  toast.add({ title: id ? 'Projet modifié' : 'Projet créé', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 const confirmOpen = ref(false)
@@ -56,10 +56,11 @@ function askDelete(project: Project) {
   confirmOpen.value = true
 }
 
-function doDelete() {
+async function doDelete() {
   if (!pending.value) return
-  state.value.projects = state.value.projects.filter(p => p.id !== pending.value!.id)
-  toast.add({ title: 'Projet supprimé', color: 'success', icon: 'i-lucide-check-circle' })
+  if (await deleteProject(pending.value.id)) {
+    toast.add({ title: 'Projet supprimé', color: 'success', icon: 'i-lucide-check-circle' })
+  }
 }
 </script>
 
@@ -121,10 +122,10 @@ function doDelete() {
             />
           </div>
           <span
-            v-if="project.date"
+            v-if="project.start"
             class="absolute top-2 left-2 bg-black/70 text-white text-xs font-semibold px-2 py-0.5 rounded-md backdrop-blur-md"
           >
-            {{ project.date.slice(0, 4) }}
+            {{ project.start.slice(0, 4) }}
           </span>
         </div>
 
@@ -255,14 +256,27 @@ function doDelete() {
                 class="w-full"
               />
             </UFormField>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <UFormField
-              label="Date"
+              label="Début"
               required
             >
               <UInput
-                v-model="form.date"
+                v-model="form.start"
                 type="month"
                 required
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              label="Fin"
+              help="Vide si le projet est en cours."
+            >
+              <UInput
+                v-model="form.end"
+                type="month"
                 class="w-full"
               />
             </UFormField>

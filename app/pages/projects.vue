@@ -11,7 +11,7 @@ if (!page.value) {
 }
 
 const portfolioData = await usePortfolio()
-const projects = computed(() => [...portfolioData.value.projects].sort((a, b) => b.date.localeCompare(a.date)))
+const projects = computed(() => [...portfolioData.value.projects].sort((a, b) => b.start.localeCompare(a.start)))
 
 const { global } = useAppConfig()
 
@@ -81,7 +81,7 @@ defineOgImage('Portfolio', { title, description })
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               >
               <span class="absolute top-3 left-3 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-md backdrop-blur-md">
-                {{ new Date(project.date).getFullYear() }}
+                {{ project.start.slice(0, 4) }}
               </span>
             </div>
 

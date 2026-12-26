@@ -47,7 +47,9 @@ export interface Project {
   demo: string
   platform: string
   /** Format AAAA-MM */
-  date: string
+  start: string
+  /** Format AAAA-MM, vide si projet en cours */
+  end: string
 }
 
 export interface AdminState {

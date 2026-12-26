@@ -10,6 +10,7 @@ const props = defineProps<{
 const model = defineModel<string>({ default: '' })
 const input = ref<HTMLInputElement>()
 const toast = useToast()
+const upload = useUpload()
 
 const uploading = ref(false)
 
@@ -24,9 +25,9 @@ async function onFile(event: Event) {
   }
   uploading.value = true
   try {
-    model.value = await uploadFile(file)
+    model.value = await upload(file)
   } catch (error: any) {
-    toast.add({ title: 'Import impossible', description: error?.data?.statusMessage || 'Une erreur est survenue.', color: 'error' })
+    toast.add({ title: 'Import impossible', description: apiErrorMessage(error), color: 'error' })
   } finally {
     uploading.value = false
     target.value = ''
@@ -97,7 +98,7 @@ const isFile = computed(() => Boolean(props.accept && !props.accept.startsWith('
           ref="input"
           type="file"
           class="hidden"
-          :accept="accept || 'image/*'"
+          :accept="accept || 'image/jpeg,image/png,image/webp,image/gif'"
           @change="onFile"
         >
       </div>

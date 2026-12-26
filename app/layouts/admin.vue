@@ -1,13 +1,14 @@
 <script setup lang="ts">
 const route = useRoute()
-const { load, status, hydrated } = useAdmin()
+const { load, status, hydrated, loadError } = useAdmin()
+const { logout } = useAuth()
 
 onMounted(load)
 
 const statusLabel = computed(() => ({
-  idle: 'Données du site',
+  idle: 'Connecté à l\'API',
   saving: 'Enregistrement…',
-  saved: 'Enregistré dans ce navigateur',
+  saved: 'Enregistré',
   error: 'Échec de l\'enregistrement'
 })[status.value])
 
@@ -109,12 +110,36 @@ function isActive(to: string) {
             block
             target="_blank"
           />
+          <UButton
+            label="Se déconnecter"
+            icon="i-lucide-log-out"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            block
+            @click="logout"
+          />
         </div>
       </aside>
 
       <main class="flex-1 min-w-0 p-4 sm:p-8">
         <div
-          v-if="!hydrated"
+          v-if="!hydrated && loadError"
+          class="space-y-3"
+        >
+          <UAlert
+            color="error"
+            variant="subtle"
+            :title="loadError"
+          />
+          <UButton
+            label="Réessayer"
+            icon="i-lucide-rotate-ccw"
+            @click="load"
+          />
+        </div>
+        <div
+          v-else-if="!hydrated"
           class="flex items-center gap-2 text-sm text-muted"
         >
           <UIcon

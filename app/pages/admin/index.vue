@@ -2,9 +2,7 @@
 definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Administration' })
 
-const { state, reset } = useAdmin()
-const toast = useToast()
-const confirmReset = ref(false)
+const { state } = useAdmin()
 
 const totalSkills = computed(() => state.value.skillCategories.reduce((n, c) => n + c.skills.length, 0))
 
@@ -14,11 +12,6 @@ const cards = computed(() => [
   { label: 'Expériences', value: String(state.value.experiences.length), hint: 'postes occupés', icon: 'i-lucide-briefcase', to: '/admin/experience' },
   { label: 'Projets', value: String(state.value.projects.length), hint: 'réalisations publiées', icon: 'i-lucide-folder-git-2', to: '/admin/projects' }
 ])
-
-function doReset() {
-  reset()
-  toast.add({ title: 'Données réinitialisées', description: 'Les valeurs du site actuel ont été restaurées.', color: 'success', icon: 'i-lucide-check-circle' })
-}
 </script>
 
 <template>
@@ -58,29 +51,5 @@ function doReset() {
         />
       </NuxtLink>
     </div>
-
-    <AdminCard
-      class="mt-6"
-      title="Données"
-      description="Les modifications sont enregistrées dans ce navigateur. Elles ne sont pas encore envoyées au site public."
-      icon="i-lucide-database"
-    >
-      <UButton
-        type="button"
-        color="neutral"
-        variant="outline"
-        icon="i-lucide-rotate-ccw"
-        label="Restaurer les données du site"
-        @click="confirmReset = true"
-      />
-    </AdminCard>
-
-    <AdminConfirm
-      v-model:open="confirmReset"
-      title="Restaurer les données ?"
-      description="Toutes vos modifications locales seront remplacées par les données actuellement affichées sur le site."
-      confirm-label="Restaurer"
-      @confirm="doReset"
-    />
   </div>
 </template>

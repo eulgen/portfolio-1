@@ -4,7 +4,7 @@ import type { Experience } from '~/utils/adminTypes'
 definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Expérience - Administration' })
 
-const { state } = useAdmin()
+const { state, saveExperience, deleteExperience } = useAdmin()
 const toast = useToast()
 
 const sorted = computed(() => [...state.value.experiences].sort((a, b) => b.start.localeCompare(a.start)))
@@ -35,20 +35,16 @@ function openForm(experience?: Experience) {
   open.value = true
 }
 
-function save() {
+async function save() {
   const payload = { ...form, end: form.current ? '' : form.end }
   if (payload.end && payload.end < payload.start) {
     toast.add({ title: 'Période invalide', description: 'La fin doit être postérieure au début.', color: 'error' })
     return
   }
-  if (editingId.value) {
-    const target = state.value.experiences.find(e => e.id === editingId.value)
-    if (target) Object.assign(target, payload)
-  } else {
-    state.value.experiences.push({ id: uid('e'), ...payload })
-  }
+  const id = editingId.value
+  if (!await saveExperience(id, payload)) return
   open.value = false
-  toast.add({ title: editingId.value ? 'Expérience modifiée' : 'Expérience ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
+  toast.add({ title: id ? 'Expérience modifiée' : 'Expérience ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 const confirmOpen = ref(false)
@@ -59,10 +55,11 @@ function askDelete(experience: Experience) {
   confirmOpen.value = true
 }
 
-function doDelete() {
+async function doDelete() {
   if (!pending.value) return
-  state.value.experiences = state.value.experiences.filter(e => e.id !== pending.value!.id)
-  toast.add({ title: 'Expérience supprimée', color: 'success', icon: 'i-lucide-check-circle' })
+  if (await deleteExperience(pending.value.id)) {
+    toast.add({ title: 'Expérience supprimée', color: 'success', icon: 'i-lucide-check-circle' })
+  }
 }
 </script>
 

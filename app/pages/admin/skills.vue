@@ -4,7 +4,7 @@ import type { Skill, SkillCategory } from '~/utils/adminTypes'
 definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Langages & Frameworks - Administration' })
 
-const { state } = useAdmin()
+const { state, saveCategory: sendCategory, deleteCategory, reorderCategories, saveSkill: sendSkill, deleteSkill } = useAdmin()
 const toast = useToast()
 const categories = computed(() => state.value.skillCategories)
 
@@ -21,15 +21,11 @@ function openCategory(category?: SkillCategory) {
   catOpen.value = true
 }
 
-function saveCategory() {
-  if (catEditingId.value) {
-    const target = categories.value.find(c => c.id === catEditingId.value)
-    if (target) Object.assign(target, { ...catForm })
-  } else {
-    categories.value.push({ id: uid('c'), ...catForm, skills: [] })
-  }
+async function saveCategory() {
+  const id = catEditingId.value
+  if (!await sendCategory(id, { ...catForm })) return
   catOpen.value = false
-  toast.add({ title: catEditingId.value ? 'Catégorie modifiée' : 'Catégorie créée', color: 'success', icon: 'i-lucide-check-circle' })
+  toast.add({ title: id ? 'Catégorie modifiée' : 'Catégorie créée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 // --- Technologies -------------------------------------------------------
@@ -47,17 +43,11 @@ function openSkill(categoryId: string, skill?: Skill) {
   skillOpen.value = true
 }
 
-function saveSkill() {
-  const category = categories.value.find(c => c.id === skillCategoryId.value)
-  if (!category) return
-  if (skillEditingId.value) {
-    const target = category.skills.find(s => s.id === skillEditingId.value)
-    if (target) Object.assign(target, { ...skillForm })
-  } else {
-    category.skills.push({ id: uid('s'), ...skillForm })
-  }
+async function saveSkill() {
+  const id = skillEditingId.value
+  if (!await sendSkill(skillCategoryId.value, id, { ...skillForm })) return
   skillOpen.value = false
-  toast.add({ title: skillEditingId.value ? 'Technologie modifiée' : 'Technologie ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
+  toast.add({ title: id ? 'Technologie modifiée' : 'Technologie ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 // --- Suppression --------------------------------------------------------
@@ -69,24 +59,20 @@ function askDelete(category: SkillCategory, skill?: Skill) {
   confirmOpen.value = true
 }
 
-function doDelete() {
+async function doDelete() {
   const pending = pendingDelete.value
   if (!pending) return
-  if (pending.skill) {
-    const category = categories.value.find(c => c.id === pending.category)
-    if (category) category.skills = category.skills.filter(s => s.id !== pending.skill)
-  } else {
-    state.value.skillCategories = categories.value.filter(c => c.id !== pending.category)
-  }
-  toast.add({ title: `« ${pending.label} » supprimé`, color: 'success', icon: 'i-lucide-check-circle' })
+  const ok = pending.skill ? await deleteSkill(pending.skill) : await deleteCategory(pending.category)
+  if (ok) toast.add({ title: `« ${pending.label} » supprimé`, color: 'success', icon: 'i-lucide-check-circle' })
 }
 
-function move(index: number, direction: -1 | 1) {
-  const list = state.value.skillCategories
+async function move(index: number, direction: -1 | 1) {
+  const ids = categories.value.map(c => c.id)
   const target = index + direction
-  if (target < 0 || target >= list.length) return
-  const [item] = list.splice(index, 1)
-  list.splice(target, 0, item!)
+  if (target < 0 || target >= ids.length) return
+  const [id] = ids.splice(index, 1)
+  ids.splice(target, 0, id!)
+  await reorderCategories(ids)
 }
 </script>
 
