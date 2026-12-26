@@ -44,7 +44,7 @@ export function useAuth() {
     } finally {
       accessToken.value = null
       clearNuxtState(['admin-state', 'admin-hydrated', 'admin-save-status', 'admin-load-error'])
-      await navigateTo('/admin/login')
+      await navigateTo('/login')
     }
   }
 
@@ -60,7 +60,7 @@ export function useAuth() {
     } catch (error) {
       if ((error as { status?: number }).status !== 401) throw error
       if (await refresh()) return await call()
-      await navigateTo('/admin/login')
+      await navigateTo('/login')
       throw error
     }
   }

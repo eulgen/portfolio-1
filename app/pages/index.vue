@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const portfolio = await usePortfolio()
 
-const seoTitle = computed(() => `${portfolio.value.profile.fullName} — ${portfolio.value.profile.role}`)
+const seoTitle = computed(() => `${portfolio.value.profile.fullName}, ${portfolio.value.profile.role}`)
 
 useSeoMeta({
   title: seoTitle,

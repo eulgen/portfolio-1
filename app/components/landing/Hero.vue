@@ -60,7 +60,7 @@ const images = computed(() => [...portfolio.value.projects]
           delay: 0.1
         }"
       >
-        {{ profile.fullName }} — {{ profile.role }}
+        {{ profile.fullName }}, {{ profile.role }}
       </Motion>
     </template>
 
@@ -105,7 +105,7 @@ const images = computed(() => [...portfolio.value.projects]
         <div class="flex flex-wrap items-center justify-center gap-3">
           <AppButton
             label="Voir mes projets"
-            to="/projects"
+            to="/projets"
             size="lg"
             icon="i-lucide-arrow-right"
           />

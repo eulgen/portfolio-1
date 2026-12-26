@@ -51,5 +51,6 @@ async function retry() {
       <slot v-else />
       <AppFooter />
     </UContainer>
+    <AppScrollTop />
   </div>
 </template>

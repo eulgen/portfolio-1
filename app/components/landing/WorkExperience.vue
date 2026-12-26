@@ -1,13 +1,28 @@
 <script setup lang="ts">
-const portfolio = await usePortfolio()
-const items = computed(() => [...portfolio.value.experiences].sort((a, b) => b.start.localeCompare(a.start)))
+import type { Experience } from '~/utils/adminTypes'
 
-function formatDate(dateInput: Date | string) {
-  if (!dateInput) return ''
-  const d = new Date(dateInput)
-  if (isNaN(d.getTime())) return String(dateInput)
-  return new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' }).format(d)
+const portfolio = await usePortfolio()
+
+// frise du plus récent au plus ancien
+const items = computed(() => [...portfolio.value.experiences]
+  .sort((a, b) => b.start.localeCompare(a.start)))
+
+function format(date: string, options: Intl.DateTimeFormatOptions) {
+  const d = new Date(date)
+  if (isNaN(d.getTime())) return date
+  const text = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...options }).format(d)
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
+
+/** « Juil. 2026 », « Juil. 2026 – Aujourd'hui » ou « Juil. 2026 – Mars 2027 ». */
+function period({ start, end, current }: Experience) {
+  const from = format(start, { month: 'short', year: 'numeric' })
+  if (current) return `${from} – Aujourd'hui`
+  return end ? `${from} – ${format(end, { month: 'short', year: 'numeric' })}` : from
+}
+
+const link = (url?: string) => url && url !== '#' ? url : undefined
+const isImage = (logo: string) => logo.includes('/') || logo.includes('.')
 </script>
 
 <template>
@@ -15,65 +30,83 @@ function formatDate(dateInput: Date | string) {
     v-if="items.length"
     title="Expérience professionnelle"
     :ui="{
-      container: 'p-0! gap-4 sm:gap-4',
+      container: 'p-0! gap-6 sm:gap-8',
       title: 'text-left text-xl sm:text-xl lg:text-2xl font-medium'
     }"
   >
-    <template #description>
-      <div class="flex flex-col gap-4">
-        <!-- Timeline list -->
-        <div class="relative border-l border-neutral-200 dark:border-neutral-800 ml-3 flex flex-col gap-6 pt-2">
-          <Motion
-            v-for="(experience, index) in items"
-            :key="index"
-            :initial="{ opacity: 0, x: -15 }"
-            :while-in-view="{ opacity: 1, x: 0 }"
-            :transition="{ delay: 0.1 * index, duration: 0.4 }"
-            :in-view-options="{ once: true }"
-            class="relative pl-6 group"
-          >
-            <!-- Bullet marker -->
+    <ol class="text-left">
+      <li
+        v-for="(experience, index) in items"
+        :key="experience.id"
+      >
+        <Motion
+          :initial="{ opacity: 0, x: -15 }"
+          :while-in-view="{ opacity: 1, x: 0 }"
+          :transition="{ delay: 0.1 * index, duration: 0.4 }"
+          :in-view-options="{ once: true }"
+          class="group grid grid-cols-[3rem_1rem_1fr] sm:grid-cols-[4.5rem_1rem_1fr] gap-x-3 sm:gap-x-5"
+        >
+          <!-- Année -->
+          <span class="pt-2.5 text-sm sm:text-lg font-bold tabular-nums text-highlighted">
+            {{ experience.start.slice(0, 4) }}
+          </span>
+
+          <!-- Trait et point -->
+          <div class="relative flex justify-center">
             <span
-              class="absolute -left-[7px] top-1 size-3 rounded-full border-2 border-white dark:border-neutral-900 transition-transform group-hover:scale-125"
+              class="absolute w-px bg-neutral-200 dark:bg-neutral-800"
+              :class="[index === 0 ? 'top-5' : 'top-0', index === items.length - 1 ? 'h-5' : 'bottom-0']"
+            />
+            <span
+              class="relative mt-3.5 size-3 rounded-full ring-4 ring-(--ui-bg) transition-transform group-hover:scale-125"
               :style="{ backgroundColor: experience.color }"
             />
+          </div>
 
-            <div class="flex flex-col gap-1 text-left">
-              <!-- Date & Company -->
-              <div class="flex items-center flex-wrap gap-2 text-xs text-muted">
-                <span class="font-medium text-neutral-600 dark:text-neutral-400 capitalize">
-                  {{ formatDate(experience.start) }}<template v-if="experience.current || experience.end"> – {{ experience.current ? 'Aujourd\'hui' : formatDate(experience.end) }}</template>
-                </span>
-                <span>•</span>
+          <!-- Poste, entreprise et période -->
+          <div
+            class="flex items-start gap-3 sm:gap-4 min-w-0"
+            :class="index === items.length - 1 ? '' : 'pb-8'"
+          >
+            <div
+              v-if="experience.logo"
+              class="shrink-0 size-10 sm:size-12 flex items-center justify-center overflow-hidden rounded-xl bg-white"
+            >
+              <img
+                v-if="isImage(experience.logo)"
+                :src="experience.logo"
+                :alt="experience.company"
+                class="size-full object-contain p-1"
+              >
+              <UIcon
+                v-else
+                :name="experience.logo"
+                class="size-5"
+                :style="{ color: experience.color }"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-0">
+              <h3 class="text-sm lg:text-base font-semibold text-highlighted">
+                {{ experience.position }}
+              </h3>
+              <p class="flex items-center flex-wrap gap-x-2 text-xs sm:text-sm text-muted">
                 <ULink
-                  :to="experience.url && experience.url !== '#' ? experience.url : undefined"
-                  :target="experience.url && experience.url !== '#' ? '_blank' : undefined"
-                  class="inline-flex items-center gap-1.5 font-semibold hover:underline"
+                  :to="link(experience.url)"
+                  :target="link(experience.url) ? '_blank' : undefined"
+                  class="font-medium"
+                  :class="link(experience.url) ? 'hover:underline' : ''"
                   :style="{ color: experience.color }"
                 >
-                  <img
-                    v-if="experience.logo && (experience.logo.includes('/') || experience.logo.includes('.'))"
-                    :src="experience.logo"
-                    :alt="experience.company"
-                    class="size-5 rounded object-cover inline-block shadow-sm"
-                  >
-                  <UIcon
-                    v-else-if="experience.logo"
-                    :name="experience.logo"
-                    class="size-4"
-                  />
-                  <span>{{ experience.company }}</span>
+                  {{ experience.company }}
                 </ULink>
-              </div>
-
-              <!-- Position -->
-              <h4 class="text-sm lg:text-base font-medium text-highlighted">
-                {{ experience.position }}
-              </h4>
+                <span>•</span>
+                <span>{{ period(experience) }}</span>
+              </p>
             </div>
-          </Motion>
-        </div>
-      </div>
-    </template>
+          </div>
+        </Motion>
+      </li>
+    </ol>
   </UPageSection>
 </template>

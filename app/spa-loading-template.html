@@ -1,0 +1,18 @@
+<!-- Affiché sur /admin et /login le temps que l'application démarre (pages sans rendu serveur) -->
+<div role="status" class="spa-loader">
+  <div class="spa-ring">
+    <img src="/favicon.svg" alt="" width="44" height="44">
+  </div>
+  <p>Chargement…</p>
+</div>
+<style>
+  .spa-loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #fff; color: #737373; font: 14px sans-serif; }
+  .spa-ring { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
+  .spa-ring::before { content: ""; position: absolute; inset: 0; border: 4px solid #dbeafe; border-top-color: #155dfc; border-radius: 50%; animation: spa-spin 1s linear infinite; }
+  .spa-loader p { margin: 0; }
+  @keyframes spa-spin { to { transform: rotate(360deg); } }
+  @media (prefers-color-scheme: dark) {
+    .spa-loader { background: #0a0a0a; color: #a3a3a3; }
+    .spa-ring::before { border-color: #172554; border-top-color: #51a2ff; }
+  }
+</style>
