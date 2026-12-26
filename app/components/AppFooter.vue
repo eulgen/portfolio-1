@@ -1,17 +1,8 @@
 <script setup lang="ts">
-import { SOCIAL_ICONS } from '~/utils/adminTypes'
-
-const { footer } = useAppConfig()
 const portfolio = await usePortfolio()
 
-const links = computed(() => portfolio.value.profile.socials
-  .filter(s => s.url)
-  .map(s => ({
-    'icon': SOCIAL_ICONS[s.network] || 'i-lucide-link',
-    'to': s.url,
-    'target': '_blank',
-    'aria-label': s.network
-  })))
+const links = computed(() => socialButtons(portfolio.value.profile.socials))
+const credits = computed(() => `© ${new Date().getFullYear()} ${portfolio.value.profile.fullName}`)
 </script>
 
 <template>
@@ -20,7 +11,7 @@ const links = computed(() => portfolio.value.profile.socials
     :ui="{ left: 'text-muted text-xs' }"
   >
     <template #left>
-      {{ footer.credits }}
+      {{ credits }}
     </template>
 
     <template #right>

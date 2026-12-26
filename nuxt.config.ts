@@ -6,7 +6,6 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/image',
     '@nuxt/ui',
-    '@nuxt/content',
     '@vueuse/nuxt',
     'nuxt-og-image',
     'motion-v/nuxt'
@@ -17,12 +16,6 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
-
-  content: {
-    experimental: {
-      sqliteConnector: 'native'
-    }
-  },
 
   runtimeConfig: {
     // adresse du backend pour le rendu serveur, surchargée par NUXT_API_URL

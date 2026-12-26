@@ -4,11 +4,14 @@ import { SOCIAL_ICONS } from '~/utils/adminTypes'
 const portfolio = await usePortfolio()
 const profile = computed(() => portfolio.value.profile)
 
+const seoTitle = computed(() => `Contact - ${profile.value.fullName}`)
+const seoDescription = computed(() => `Prenez contact avec ${profile.value.fullName}, ${profile.value.role}${profile.value.location ? ` basé à ${profile.value.location}` : ''}.`)
+
 useSeoMeta({
-  title: 'Contact - Brice Jordan Tchuengwe Ndengwe',
-  ogTitle: 'Contact - Brice Jordan Tchuengwe Ndengwe',
-  description: 'Prenez contact avec Brice Jordan Tchuengwe Ndengwe, Ingénieur Logiciel Full-Stack basé à Douala.',
-  ogDescription: 'Prenez contact avec Brice Jordan Tchuengwe Ndengwe, Ingénieur Logiciel Full-Stack basé à Douala.'
+  title: seoTitle,
+  ogTitle: seoTitle,
+  description: seoDescription,
+  ogDescription: seoDescription
 })
 
 defineOgImage('Portfolio', {

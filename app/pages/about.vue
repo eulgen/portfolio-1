@@ -1,22 +1,10 @@
 <script setup lang="ts">
 const portfolio = await usePortfolio()
 const profile = computed(() => portfolio.value.profile)
+const currentJob = computed(() => portfolio.value.experiences.find(e => e.current))
 
-const { data: page } = await useAsyncData('about', () => {
-  return queryCollection('about').first()
-})
-
-if (!page.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page non trouvée',
-    fatal: true
-  })
-}
-
-const title = page.value?.seo?.title || page.value?.title
-const description = page.value?.seo?.description || page.value?.description
-const content = computed(() => (page.value?.content || {}) as any)
+const title = 'À propos de moi'
+const description = computed(() => profile.value.description)
 
 useSeoMeta({
   title,
@@ -25,12 +13,11 @@ useSeoMeta({
   ogDescription: description
 })
 
-defineOgImage('Portfolio', { title, description })
+defineOgImage('Portfolio', { title, description: description.value })
 </script>
 
 <template>
   <UPage
-    v-if="page"
     class="space-y-10 sm:space-y-14 py-6 sm:py-10"
   >
     <!-- Hero Section Premium & Épurée -->
@@ -51,6 +38,7 @@ defineOgImage('Portfolio', { title, description })
           <!-- Badges de Status -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
             <UBadge
+              v-if="profile.location"
               color="primary"
               variant="subtle"
               size="md"
@@ -63,18 +51,7 @@ defineOgImage('Portfolio', { title, description })
               <span>{{ profile.location }}</span>
             </UBadge>
             <UBadge
-              color="neutral"
-              variant="subtle"
-              size="md"
-              class="rounded-full px-3 py-1 gap-1.5 font-medium"
-            >
-              <UIcon
-                name="i-lucide-graduation-cap"
-                class="size-4"
-              />
-              <span>{{ content.badge || 'Master II EST LaSalle' }}</span>
-            </UBadge>
-            <UBadge
+              v-if="currentJob"
               color="success"
               variant="soft"
               size="md"
@@ -84,29 +61,19 @@ defineOgImage('Portfolio', { title, description })
                 name="i-lucide-briefcase"
                 class="size-4"
               />
-              <span>Digital House International</span>
+              <span>{{ currentJob.company }}</span>
             </UBadge>
           </div>
 
           <!-- Headline -->
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-700 dark:from-white dark:via-neutral-100 dark:to-neutral-300 bg-clip-text text-transparent">
-            {{ page.title }}
+            À propos de moi
           </h1>
 
           <!-- Compelling Pitch Text -->
           <p class="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 max-w-2xl font-normal leading-relaxed">
-            {{ page.description }}
+            {{ profile.description }}
           </p>
-
-          <div
-            v-if="content.pitch"
-            class="prose dark:prose-invert max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal"
-          >
-            <MDC
-              :value="content.pitch"
-              unwrap="p"
-            />
-          </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-3">
@@ -120,8 +87,10 @@ defineOgImage('Portfolio', { title, description })
               Me contacter
             </AppButton>
             <AppButton
-              to="/cv.pdf"
+              v-if="profile.cv"
+              :to="profile.cv"
               target="_blank"
+              external
               color="neutral"
               variant="outline"
               size="lg"
@@ -133,28 +102,6 @@ defineOgImage('Portfolio', { title, description })
           </div>
         </div>
       </div>
-
-      <!-- Key Stats Row Glassmorphism -->
-      <div
-        v-if="content.stats"
-        class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 pt-8 border-t border-neutral-200/40 dark:border-neutral-800/40"
-      >
-        <div
-          v-for="(stat, idx) in content.stats"
-          :key="idx"
-          class="p-5 rounded-2xl bg-white/70 dark:bg-neutral-900/60 backdrop-blur-md flex flex-col items-center lg:items-start text-center lg:text-left shadow-xs hover:-translate-y-1 transition-transform duration-300"
-        >
-          <span class="text-2xl sm:text-3xl font-black text-primary-600 dark:text-primary-400">
-            {{ stat.value }}
-          </span>
-          <span class="text-sm font-bold text-neutral-900 dark:text-white mt-1">
-            {{ stat.label }}
-          </span>
-          <span class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 font-medium">
-            {{ stat.sub }}
-          </span>
-        </div>
-      </div>
     </section>
 
     <!-- Bottom CTA Banner Gradient -->
@@ -163,7 +110,7 @@ defineOgImage('Portfolio', { title, description })
         Un projet d'envergure ou une collaboration en vue ?
       </h2>
       <p class="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 max-w-xl mx-auto leading-relaxed">
-        Transformons vos idées en applications robustes et évolutives. Discutons de vos besoins en développement Spring Boot, Nuxt.js ou architecture logicielle.
+        Transformons vos idées en applications robustes et évolutives. Discutons de vos besoins.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
         <AppButton

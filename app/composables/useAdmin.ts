@@ -2,13 +2,6 @@ import type { AdminProfile, AdminState, Experience, Project, Skill, SkillCategor
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
-const emptyState = (): AdminState => ({
-  profile: { fullName: '', role: '', photo: '', email: '', phone: '', location: '', description: '', cv: '', socials: [] },
-  skillCategories: [],
-  experiences: [],
-  projects: []
-})
-
 /** Identifiant temporaire d'une ligne pas encore enregistrée. */
 export function uid(prefix = 'id') {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`
@@ -16,7 +9,7 @@ export function uid(prefix = 'id') {
 
 /** État du back-office, lu et enregistré via l'API. */
 export function useAdmin() {
-  const state = useState<AdminState>('admin-state', emptyState)
+  const state = useState<AdminState>('admin-state', emptyPortfolio)
   const hydrated = useState('admin-hydrated', () => false)
   const status = useState<SaveStatus>('admin-save-status', () => 'idle')
   const loadError = useState('admin-load-error', () => '')

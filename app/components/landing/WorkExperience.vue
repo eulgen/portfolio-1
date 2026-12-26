@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import type { IndexCollectionItem } from '@nuxt/content'
-
-defineProps<{
-  page: IndexCollectionItem
-}>()
-
 const portfolio = await usePortfolio()
 const items = computed(() => [...portfolio.value.experiences].sort((a, b) => b.start.localeCompare(a.start)))
 
@@ -18,7 +12,8 @@ function formatDate(dateInput: Date | string) {
 
 <template>
   <UPageSection
-    :title="page.experience.title"
+    v-if="items.length"
+    title="Expérience professionnelle"
     :ui="{
       container: 'p-0! gap-4 sm:gap-4',
       title: 'text-left text-xl sm:text-xl lg:text-2xl font-medium'
@@ -26,13 +21,6 @@ function formatDate(dateInput: Date | string) {
   >
     <template #description>
       <div class="flex flex-col gap-4">
-        <p
-          v-if="page.experience.description"
-          class="text-sm text-muted text-left"
-        >
-          {{ page.experience.description }}
-        </p>
-
         <!-- Timeline list -->
         <div class="relative border-l border-neutral-200 dark:border-neutral-800 ml-3 flex flex-col gap-6 pt-2">
           <Motion

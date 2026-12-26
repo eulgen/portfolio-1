@@ -5,6 +5,7 @@ const categories = computed(() => portfolio.value.skillCategories)
 
 <template>
   <UPageSection
+    v-if="categories.length"
     title="Langages & Frameworks Maîtrisés"
     description="Mon stack technique de prédilection pour construire des applications scalables du backend au frontend."
     :ui="{

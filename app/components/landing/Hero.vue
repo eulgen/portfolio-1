@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { IndexCollectionItem } from '@nuxt/content'
-
-const { footer } = useAppConfig()
 const portfolio = await usePortfolio()
 const profile = computed(() => portfolio.value.profile)
+const socials = computed(() => socialButtons(profile.value.socials))
 
-defineProps<{
-  page: IndexCollectionItem
-}>()
+// bandeau défilant : les images des projets, du plus récent au plus ancien
+const images = computed(() => [...portfolio.value.projects]
+  .sort((a, b) => b.start.localeCompare(a.start))
+  .filter(p => p.image)
+  .map(p => ({ src: p.image, alt: p.title })))
 </script>
 
 <template>
@@ -102,21 +102,38 @@ defineProps<{
           delay: 0.5
         }"
       >
-        <div
-          v-if="page.hero.links"
-          class="flex flex-wrap items-center justify-center gap-3"
-        >
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <AppButton
-            v-for="(link, index) in page.hero.links"
-            :key="index"
-            v-bind="link.to === '/cv.pdf' ? { ...link, to: profile.cv || link.to, target: '_blank' } : link"
+            label="Voir mes projets"
+            to="/projects"
+            size="lg"
+            icon="i-lucide-arrow-right"
+          />
+          <AppButton
+            v-if="profile.cv"
+            label="Télécharger mon CV"
+            :to="profile.cv"
+            target="_blank"
+            external
+            color="neutral"
+            variant="outline"
+            size="lg"
+            icon="i-lucide-download"
+          />
+          <AppButton
+            label="Me contacter"
+            to="/contact"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            icon="i-lucide-mail"
           />
         </div>
       </Motion>
 
       <div class="gap-x-4 inline-flex mt-4">
         <Motion
-          v-for="(link, index) of footer?.links"
+          v-for="(link, index) of socials"
           :key="index"
 
           :initial="{
@@ -142,11 +159,12 @@ defineProps<{
     </template>
 
     <UMarquee
+      v-if="images.length"
       pause-on-hover
       class="py-4 -mx-8 sm:-mx-12 lg:-mx-16 [--duration:30s]"
     >
       <Motion
-        v-for="(img, index) in [...page.hero.images, ...page.hero.images]"
+        v-for="(img, index) in [...images, ...images]"
         :key="index"
         :initial="{
           scale: 1.1,
@@ -164,13 +182,14 @@ defineProps<{
         }"
       >
         <div class="group relative overflow-hidden rounded-xl shadow-md border border-neutral-200/50 dark:border-neutral-800/50">
-          <NuxtImg
+          <img
+            :src="img.src"
+            :alt="img.alt"
             width="280"
-            height="280"
-            class="rounded-xl aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105"
+            height="210"
+            class="w-70 rounded-xl aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105"
             :class="index % 2 === 0 ? '-rotate-1' : 'rotate-1'"
-            v-bind="img"
-          />
+          >
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
             <span class="text-xs text-white font-medium truncate">{{ img.alt }}</span>
           </div>
