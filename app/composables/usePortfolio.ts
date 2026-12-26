@@ -8,10 +8,12 @@ import type { AdminState } from '~/utils/adminTypes'
 export async function usePortfolio() {
   // côté serveur, Nuxt appelle le backend directement ; le navigateur passe par le relais /api
   const url = import.meta.server ? `${useRuntimeConfig().apiUrl}/api/portfolio` : '/api/portfolio'
+  // dans le navigateur, l'intercepteur signale les erreurs
+  const request = import.meta.server ? $fetch : useNuxtApp().$api
   const unavailable = useState('portfolio-unavailable', () => false)
   const { data } = await useAsyncData('portfolio', async () => {
     try {
-      const portfolio = normalizePortfolio(await $fetch<AdminState>(url, { timeout: 5000 }))
+      const portfolio = normalizePortfolio(await request<AdminState>(url, { timeout: 5000 }))
       unavailable.value = false
       return portfolio
     } catch {

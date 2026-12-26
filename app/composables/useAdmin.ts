@@ -12,21 +12,21 @@ export function useAdmin() {
   const state = useState<AdminState>('admin-state', emptyPortfolio)
   const hydrated = useState('admin-hydrated', () => false)
   const status = useState<SaveStatus>('admin-save-status', () => 'idle')
-  const loadError = useState('admin-load-error', () => '')
+  const loadError = useState('admin-load-error', () => false)
   const { apiFetch } = useAuth()
-  const toast = useToast()
+  const { $api } = useNuxtApp()
 
   async function fetchState() {
-    state.value = normalizePortfolio(await $fetch<AdminState>('/api/portfolio'))
+    state.value = normalizePortfolio(await $api<AdminState>('/api/portfolio'))
   }
 
   async function load() {
-    loadError.value = ''
+    loadError.value = false
     try {
       await fetchState()
       hydrated.value = true
-    } catch (error) {
-      loadError.value = apiErrorMessage(error)
+    } catch {
+      loadError.value = true
     }
   }
 
@@ -35,14 +35,14 @@ export function useAdmin() {
     status.value = 'saving'
     try {
       await request()
-    } catch (error) {
+    } catch {
+      // le message est affiché par l'intercepteur
       status.value = 'error'
-      toast.add({ title: 'Échec de l\'enregistrement', description: apiErrorMessage(error), color: 'error', icon: 'i-lucide-triangle-alert' })
       return false
     }
     status.value = 'saved'
     // la modification est faite : un échec de relecture ne doit pas inciter à la refaire
-    await fetchState().catch(error => toast.add({ title: 'Actualisation impossible', description: apiErrorMessage(error), color: 'warning' }))
+    await fetchState().catch(() => {})
     return true
   }
 
@@ -64,7 +64,7 @@ export function useAdmin() {
     saveProfile: (profile: AdminProfile) => mutate(() => apiFetch('/api/admin/profile', { method: 'PUT', body: profile })),
     saveCategory: (id: string | null, body: Pick<SkillCategory, 'title' | 'description' | 'icon'>) => save('skill-categories', id, body),
     deleteCategory: (id: string) => remove('skill-categories', id),
-    reorderCategories: (ids: string[]) => mutate(() => apiFetch('/api/admin/skill-categories/order', { method: 'PUT', body: { ids } })),
+    reorderCategories: (ids: string[]) => mutate(() => apiFetch('/api/admin/skill-categories/order', { method: 'PUT', body: { ids }, successKey: 'REORDER' })),
     saveSkill: (categoryId: string, id: string | null, body: Omit<Skill, 'id'>) =>
       save('skills', id, body, `/api/admin/skill-categories/${categoryId}/skills`),
     deleteSkill: (id: string) => remove('skills', id),
@@ -81,7 +81,7 @@ export function useUpload() {
   return async (file: File) => {
     const body = new FormData()
     body.append('file', file)
-    const res = await apiFetch<{ url: string }>('/api/admin/files', { method: 'POST', body })
+    const res = await apiFetch<{ url: string }>('/api/admin/files', { method: 'POST', body, successKey: 'UPLOAD' })
     return res.url
   }
 }

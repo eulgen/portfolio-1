@@ -7,7 +7,6 @@ useSeoMeta({ title: 'Profil - Administration' })
 
 const { state, status, saveProfile } = useAdmin()
 const hydrated = useState<boolean>('admin-hydrated')
-const toast = useToast()
 
 const clone = (p: AdminProfile): AdminProfile => JSON.parse(JSON.stringify(p))
 const draft = ref<AdminProfile>(clone(state.value.profile))
@@ -28,7 +27,6 @@ function removeSocial(id: string) {
 async function save() {
   if (!await saveProfile(draft.value)) return
   draft.value = clone(state.value.profile)
-  toast.add({ title: 'Profil enregistré', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 function cancel() {

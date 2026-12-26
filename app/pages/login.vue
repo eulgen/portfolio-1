@@ -6,16 +6,14 @@ const { login } = useAuth()
 const form = reactive({ email: '', password: '' })
 const showPassword = ref(false)
 const loading = ref(false)
-const error = ref('')
 
 async function submit() {
   loading.value = true
-  error.value = ''
   try {
     await login(form.email, form.password)
     await navigateTo('/admin')
-  } catch (e) {
-    error.value = apiErrorMessage(e)
+  } catch {
+    // le message est affiché par l'intercepteur
   } finally {
     loading.value = false
   }
@@ -43,14 +41,6 @@ async function submit() {
         class="space-y-6"
         @submit.prevent="submit"
       >
-        <UAlert
-          v-if="error"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-triangle-alert"
-          :title="error"
-        />
-
         <UFormField
           label="Email"
           size="xl"

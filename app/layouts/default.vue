@@ -16,6 +16,12 @@ if (import.meta.server && unavailable.value) {
   setResponseStatus(useRequestEvent()!, 503)
 }
 
+// l'échec a eu lieu pendant le rendu serveur : on le signale à l'arrivée dans le navigateur
+const { $notify } = useNuxtApp()
+onMounted(() => {
+  if (unavailable.value) $notify(errorMessage(503), 'error')
+})
+
 const retrying = ref(false)
 async function retry() {
   retrying.value = true

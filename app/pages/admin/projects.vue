@@ -45,7 +45,6 @@ async function save() {
   const id = editingId.value
   if (!await saveProject(id, payload)) return
   open.value = false
-  toast.add({ title: id ? 'Projet modifié' : 'Projet créé', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 const confirmOpen = ref(false)
@@ -58,9 +57,7 @@ function askDelete(project: Project) {
 
 async function doDelete() {
   if (!pending.value) return
-  if (await deleteProject(pending.value.id)) {
-    toast.add({ title: 'Projet supprimé', color: 'success', icon: 'i-lucide-check-circle' })
-  }
+  await deleteProject(pending.value.id)
 }
 </script>
 

@@ -127,11 +127,9 @@ function isActive(to: string) {
           v-if="!hydrated && loadError"
           class="space-y-3"
         >
-          <UAlert
-            color="error"
-            variant="subtle"
-            :title="loadError"
-          />
+          <p class="text-sm text-muted">
+            Le contenu n'a pas pu être chargé.
+          </p>
           <UButton
             label="Réessayer"
             icon="i-lucide-rotate-ccw"

@@ -19,13 +19,6 @@ export function normalizePortfolio(data: AdminState): AdminState {
   }
 }
 
-/** Message lisible à partir d'une erreur de l'API (ProblemDetail). */
-export function apiErrorMessage(error: unknown): string {
-  const problem = (error as { data?: { detail?: string, errors?: { field: string, message: string }[] } })?.data
-  if (problem?.errors?.length) return problem.errors.map(e => `${e.field} : ${e.message}`).join(' · ')
-  return problem?.detail || 'Le serveur est injoignable. Réessayez dans un instant.'
-}
-
 /** Boutons des réseaux sociaux enregistrés dans le profil. */
 export function socialButtons(socials: SocialLink[]) {
   return socials
