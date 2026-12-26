@@ -1,14 +1,6 @@
 <script setup lang="ts">
-const portfolio = await usePortfolio()
+await usePortfolio()
 
-// « Page - Nom » : le nom vient du profil
-useHead({
-  titleTemplate: (title) => {
-    const name = portfolio.value.profile.fullName
-    if (!title || !name) return title || name
-    return title.includes(name) ? title : `${title} - ${name}`
-  }
-})
 const unavailable = useState<boolean>('portfolio-unavailable')
 
 // 503 : les moteurs de recherche ne doivent pas indexer la page d'indisponibilité

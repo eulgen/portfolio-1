@@ -4,20 +4,7 @@ import { SOCIAL_ICONS } from '~/utils/adminTypes'
 const portfolio = await usePortfolio()
 const profile = computed(() => portfolio.value.profile)
 
-const seoTitle = computed(() => `Contact - ${profile.value.fullName}`)
-const seoDescription = computed(() => `Prenez contact avec ${profile.value.fullName}, ${profile.value.role}${profile.value.location ? ` basé à ${profile.value.location}` : ''}.`)
-
-useSeoMeta({
-  title: seoTitle,
-  ogTitle: seoTitle,
-  description: seoDescription,
-  ogDescription: seoDescription
-})
-
-defineOgImage('Portfolio', {
-  title: 'Contact',
-  description: 'Prenez contact avec moi pour vos projets ou opportunités.'
-})
+usePageSeo(SEO.contact)
 
 const form = reactive({
   fullName: '',

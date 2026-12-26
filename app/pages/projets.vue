@@ -6,14 +6,7 @@ const github = computed(() => portfolioData.value.profile.socials.find(s => s.ne
 const title = 'Mes projets'
 const description = 'Des projets personnels et professionnels, du prototypage à la mise en production.'
 
-useSeoMeta({
-  title,
-  ogTitle: title,
-  description,
-  ogDescription: description
-})
-
-defineOgImage('Portfolio', { title, description })
+usePageSeo(SEO.projects)
 </script>
 
 <template>

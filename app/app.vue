@@ -23,10 +23,6 @@ useHead({
     lang: 'fr'
   }
 })
-
-useSeoMeta({
-  twitterCard: 'summary_large_image'
-})
 </script>
 
 <template>

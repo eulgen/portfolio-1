@@ -9,7 +9,6 @@ export default defineNuxtConfig({
     '@nuxt/image',
     '@nuxt/ui',
     '@vueuse/nuxt',
-    'nuxt-og-image',
     'motion-v/nuxt'
   ],
 
@@ -22,7 +21,11 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     // adresse du backend pour le rendu serveur, surchargée par NUXT_API_URL
-    apiUrl
+    apiUrl,
+    public: {
+      // adresse publique du site (NUXT_PUBLIC_SITE_URL) ; vide : déduite de la requête
+      siteUrl: ''
+    }
   },
 
   // Relais vers Spring Boot, préfixe par préfixe : Nuxt utilise aussi /api/_…
@@ -31,8 +34,9 @@ export default defineNuxtConfig({
     '/api/admin/**': { proxy: `${apiUrl}/api/admin/**` },
     '/api/files/**': { proxy: `${apiUrl}/api/files/**` },
     '/api/portfolio': { proxy: `${apiUrl}/api/portfolio` },
-    '/admin/**': { ssr: false },
-    '/login': { ssr: false }
+    '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/admin': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/login': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
   },
 
   compatibilityDate: '2026-06-30',
@@ -48,9 +52,5 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
-  },
-
-  ogImage: {
-    zeroRuntime: true
   }
 })
