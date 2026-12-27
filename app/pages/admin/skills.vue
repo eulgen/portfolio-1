@@ -5,7 +5,6 @@ definePageMeta({ layout: 'admin' })
 useSeoMeta({ title: 'Langages & Frameworks - Administration' })
 
 const { state, saveCategory: sendCategory, deleteCategory, reorderCategories, saveSkill: sendSkill, deleteSkill } = useAdmin()
-const toast = useToast()
 const categories = computed(() => state.value.skillCategories)
 
 // --- Catégories ---------------------------------------------------------
@@ -25,7 +24,6 @@ async function saveCategory() {
   const id = catEditingId.value
   if (!await sendCategory(id, { ...catForm })) return
   catOpen.value = false
-  toast.add({ title: id ? 'Catégorie modifiée' : 'Catégorie créée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 // --- Technologies -------------------------------------------------------
@@ -47,7 +45,6 @@ async function saveSkill() {
   const id = skillEditingId.value
   if (!await sendSkill(skillCategoryId.value, id, { ...skillForm })) return
   skillOpen.value = false
-  toast.add({ title: id ? 'Technologie modifiée' : 'Technologie ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 // --- Suppression --------------------------------------------------------
@@ -62,8 +59,7 @@ function askDelete(category: SkillCategory, skill?: Skill) {
 async function doDelete() {
   const pending = pendingDelete.value
   if (!pending) return
-  const ok = pending.skill ? await deleteSkill(pending.skill) : await deleteCategory(pending.category)
-  if (ok) toast.add({ title: `« ${pending.label} » supprimé`, color: 'success', icon: 'i-lucide-check-circle' })
+  await (pending.skill ? deleteSkill(pending.skill) : deleteCategory(pending.category))
 }
 
 async function move(index: number, direction: -1 | 1) {

@@ -4,39 +4,32 @@ import { SOCIAL_ICONS } from '~/utils/adminTypes'
 const portfolio = await usePortfolio()
 const profile = computed(() => portfolio.value.profile)
 
-useSeoMeta({
-  title: 'Contact - Brice Jordan Tchuengwe Ndengwe',
-  ogTitle: 'Contact - Brice Jordan Tchuengwe Ndengwe',
-  description: 'Prenez contact avec Brice Jordan Tchuengwe Ndengwe, Ingénieur Logiciel Full-Stack basé à Douala.',
-  ogDescription: 'Prenez contact avec Brice Jordan Tchuengwe Ndengwe, Ingénieur Logiciel Full-Stack basé à Douala.'
-})
-
-defineOgImage('Portfolio', {
-  title: 'Contact',
-  description: 'Prenez contact avec moi pour vos projets ou opportunités.'
-})
+usePageSeo(SEO.contact)
 
 const form = reactive({
   fullName: '',
   email: '',
   subject: '',
-  message: ''
+  message: '',
+  // champ piège pour les robots : invisible et jamais rempli par un visiteur
+  website: ''
 })
 
 const isSubmitting = ref(false)
-const submitted = ref(false)
 
-function handleSubmit() {
+const { $api } = useNuxtApp()
+
+async function handleSubmit() {
   if (!form.fullName || !form.email || !form.subject || !form.message) return
   isSubmitting.value = true
-  setTimeout(() => {
+  try {
+    await $api('/api/contact', { method: 'POST', body: form, successKey: 'CONTACT' })
+    Object.assign(form, { fullName: '', email: '', subject: '', message: '', website: '' })
+  } catch {
+    // le message d'erreur est affiché par l'intercepteur, la saisie est conservée
+  } finally {
     isSubmitting.value = false
-    submitted.value = true
-    form.fullName = ''
-    form.email = ''
-    form.subject = ''
-    form.message = ''
-  }, 800)
+  }
 }
 </script>
 
@@ -160,32 +153,20 @@ function handleSubmit() {
               Remplissez le formulaire ci-dessous et je vous répondrai dans les plus brefs délais.
             </p>
 
-            <div
-              v-if="submitted"
-              class="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success text-sm space-y-2 mb-6"
-            >
-              <div class="flex items-center gap-2 font-semibold">
-                <UIcon
-                  name="i-lucide-check-circle"
-                  class="size-5"
-                />
-                <span>Message envoyé !</span>
-              </div>
-              <p>Merci pour votre message. Je vous recontacterai rapidement.</p>
-              <AppButton
-                size="xs"
-                color="success"
-                variant="subtle"
-                label="Envoyer un autre message"
-                @click="submitted = false"
-              />
-            </div>
-
             <form
-              v-else
               class="space-y-5"
               @submit.prevent="handleSubmit"
             >
+              <input
+                v-model="form.website"
+                type="text"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+                class="absolute -left-[9999px] size-px"
+              >
+
               <!-- Full Name -->
               <div class="space-y-1.5">
                 <label class="block text-sm font-medium text-highlighted">
@@ -193,6 +174,7 @@ function handleSubmit() {
                 </label>
                 <UInput
                   v-model="form.fullName"
+                  :maxlength="100"
                   placeholder="Ex: Jean Dupont"
                   icon="i-lucide-user"
                   required
@@ -207,6 +189,7 @@ function handleSubmit() {
                 </label>
                 <UInput
                   v-model="form.email"
+                  :maxlength="254"
                   type="email"
                   placeholder="votre.email@exemple.com"
                   icon="i-lucide-mail"
@@ -222,6 +205,7 @@ function handleSubmit() {
                 </label>
                 <UInput
                   v-model="form.subject"
+                  :maxlength="150"
                   placeholder="Ex: Proposition de projet, opportunité d'emploi..."
                   icon="i-lucide-tag"
                   required
@@ -236,6 +220,7 @@ function handleSubmit() {
                 </label>
                 <UTextarea
                   v-model="form.message"
+                  :maxlength="5000"
                   placeholder="Parlez-moi de votre projet ou posez votre question..."
                   :rows="5"
                   required
@@ -252,6 +237,7 @@ function handleSubmit() {
                   icon="i-lucide-send"
                   :loading="isSubmitting"
                   label="Envoyer le message"
+                  class="cursor-pointer"
                 />
               </div>
             </form>

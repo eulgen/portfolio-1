@@ -2,31 +2,30 @@
 const apiUrl = process.env.API_URL || 'http://localhost:8080'
 
 export default defineNuxtConfig({
+  // loader des pages rendues dans le navigateur (app/spa-loading-template.html)
+
   modules: [
     '@nuxt/eslint',
     '@nuxt/image',
     '@nuxt/ui',
-    '@nuxt/content',
     '@vueuse/nuxt',
-    'nuxt-og-image',
     'motion-v/nuxt'
   ],
 
   devtools: {
-    enabled: true
+    enabled: false
   },
 
   css: ['~/assets/css/main.css'],
-
-  content: {
-    experimental: {
-      sqliteConnector: 'native'
-    }
-  },
+  spaLoadingTemplate: true,
 
   runtimeConfig: {
     // adresse du backend pour le rendu serveur, surchargée par NUXT_API_URL
-    apiUrl
+    apiUrl,
+    public: {
+      // adresse publique du site (NUXT_PUBLIC_SITE_URL) ; vide : déduite de la requête
+      siteUrl: ''
+    }
   },
 
   // Relais vers Spring Boot, préfixe par préfixe : Nuxt utilise aussi /api/_…
@@ -35,7 +34,10 @@ export default defineNuxtConfig({
     '/api/admin/**': { proxy: `${apiUrl}/api/admin/**` },
     '/api/files/**': { proxy: `${apiUrl}/api/files/**` },
     '/api/portfolio': { proxy: `${apiUrl}/api/portfolio` },
-    '/admin/**': { ssr: false }
+    '/api/contact': { proxy: `${apiUrl}/api/contact` },
+    '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/admin': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/login': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
   },
 
   compatibilityDate: '2026-06-30',
@@ -51,9 +53,5 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
-  },
-
-  ogImage: {
-    zeroRuntime: true
   }
 })

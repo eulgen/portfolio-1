@@ -104,7 +104,7 @@ const projects = computed(() => [...portfolio.value.projects]
     <!-- Link to all projects page -->
     <div class="flex justify-start pt-4">
       <AppButton
-        to="/projects"
+        to="/projets"
         color="neutral"
         variant="ghost"
         icon="i-lucide-arrow-right"

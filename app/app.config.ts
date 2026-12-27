@@ -1,14 +1,4 @@
 export default defineAppConfig({
-  global: {
-    picture: {
-      dark: '/hero/photo-2.jpg',
-      light: '/hero/photo-2.jpg',
-      alt: 'Brice Jordan Tchuengwe Ndengwe'
-    },
-    meetingLink: 'https://cal.com/',
-    email: 'ndengbrice@gmail.com',
-    available: true
-  },
   ui: {
     colors: {
       primary: 'blue',
@@ -21,20 +11,5 @@ export default defineAppConfig({
         description: 'mt-2 text-md mx-auto max-w-2xl text-pretty sm:text-md text-muted'
       }
     }
-  },
-  footer: {
-    credits: `Build by Brice • © ${new Date().getFullYear()}`,
-    colorMode: false,
-    links: [{
-      'icon': 'i-simple-icons-github',
-      'to': 'https://github.com/eulgen',
-      'target': '_blank',
-      'aria-label': 'GitHub'
-    }, {
-      'icon': 'i-simple-icons-linkedin',
-      'to': 'https://www.linkedin.com/in/brice-tchuengwe-b55150215',
-      'target': '_blank',
-      'aria-label': 'LinkedIn'
-    }]
   }
 })

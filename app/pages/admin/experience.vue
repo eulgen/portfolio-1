@@ -44,7 +44,6 @@ async function save() {
   const id = editingId.value
   if (!await saveExperience(id, payload)) return
   open.value = false
-  toast.add({ title: id ? 'Expérience modifiée' : 'Expérience ajoutée', color: 'success', icon: 'i-lucide-check-circle' })
 }
 
 const confirmOpen = ref(false)
@@ -57,9 +56,7 @@ function askDelete(experience: Experience) {
 
 async function doDelete() {
   if (!pending.value) return
-  if (await deleteExperience(pending.value.id)) {
-    toast.add({ title: 'Expérience supprimée', color: 'success', icon: 'i-lucide-check-circle' })
-  }
+  await deleteExperience(pending.value.id)
 }
 </script>
 

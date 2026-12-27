@@ -12,14 +12,16 @@ let refreshing: Promise<boolean> | null = null
 export function useAuth() {
   const accessToken = useState<string | null>('access-token', () => null)
 
+  const { $api, $notify } = useNuxtApp()
+
   async function login(email: string, password: string) {
-    const res = await $fetch<{ accessToken: string }>('/api/auth/login', { method: 'POST', body: { email, password } })
+    const res = await $api<{ accessToken: string }>('/api/auth/login', { method: 'POST', body: { email, password }, successKey: 'LOGIN' })
     accessToken.value = res.accessToken
   }
 
   async function requestToken() {
     try {
-      const res = await $fetch<{ accessToken: string }>('/api/auth/refresh', { method: 'POST' })
+      const res = await $api<{ accessToken: string }>('/api/auth/refresh', { method: 'POST', silentStatus: [401], successKey: 'NONE' })
       accessToken.value = res.accessToken
       return true
     } catch {
@@ -40,27 +42,30 @@ export function useAuth() {
 
   async function logout() {
     try {
-      await $fetch('/api/auth/logout', { method: 'POST' })
+      await $api('/api/auth/logout', { method: 'POST', successKey: 'LOGOUT' })
     } finally {
       accessToken.value = null
       clearNuxtState(['admin-state', 'admin-hydrated', 'admin-save-status', 'admin-load-error'])
-      await navigateTo('/admin/login')
+      await navigateTo('/login')
     }
   }
 
   /** $fetch authentifié : renouvelle le jeton et réessaie une fois après un 401. */
   async function apiFetch<T>(url: string, options: Options = {}): Promise<T> {
-    const call = () => $fetch(url, {
+    const call = (silentStatus?: number[]) => $api(url, {
       ...options,
+      silentStatus,
       headers: { ...options.headers as Record<string, string>, Authorization: `Bearer ${accessToken.value}` }
     }) as Promise<T>
 
     try {
-      return await call()
+      // un premier 401 est normal : le jeton est renouvelé puis l'appel rejoué
+      return await call([401])
     } catch (error) {
       if ((error as { status?: number }).status !== 401) throw error
       if (await refresh()) return await call()
-      await navigateTo('/admin/login')
+      $notify(sessionExpiredMessage(), 'error')
+      await navigateTo('/login')
       throw error
     }
   }

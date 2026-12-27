@@ -26,8 +26,8 @@ async function onFile(event: Event) {
   uploading.value = true
   try {
     model.value = await upload(file)
-  } catch (error: any) {
-    toast.add({ title: 'Import impossible', description: apiErrorMessage(error), color: 'error' })
+  } catch {
+    // le message est affiché par l'intercepteur
   } finally {
     uploading.value = false
     target.value = ''

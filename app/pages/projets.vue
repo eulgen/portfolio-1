@@ -1,39 +1,19 @@
 <script setup lang="ts">
-const { data: page } = await useAsyncData('projects-page', () => {
-  return queryCollection('pages').path('/projects').first()
-})
-if (!page.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true
-  })
-}
-
 const portfolioData = await usePortfolio()
 const projects = computed(() => [...portfolioData.value.projects].sort((a, b) => b.start.localeCompare(a.start)))
+const github = computed(() => portfolioData.value.profile.socials.find(s => s.network === 'GitHub')?.url)
 
-const { global } = useAppConfig()
+const title = 'Mes projets'
+const description = 'Des projets personnels et professionnels, du prototypage à la mise en production.'
 
-const title = page.value?.seo?.title || page.value?.title
-const description = page.value?.seo?.description || page.value?.description
-
-useSeoMeta({
-  title,
-  ogTitle: title,
-  description,
-  ogDescription: description
-})
-
-defineOgImage('Portfolio', { title, description })
+usePageSeo(SEO.projects)
 </script>
 
 <template>
-  <UPage v-if="page">
+  <UPage>
     <UPageHero
-      :title="page.title"
-      :description="page.description"
-      :links="page.links"
+      :title="title"
+      :description="description"
       :ui="{
         title: 'mx-0! text-left',
         description: 'mx-0! text-left',
@@ -41,18 +21,20 @@ defineOgImage('Portfolio', { title, description })
       }"
     >
       <template #links>
-        <div
-          v-if="page.links"
-          class="flex items-center gap-2"
-        >
+        <div class="flex items-center gap-2">
           <AppButton
-            :label="page.links[0]?.label"
-            :to="global.meetingLink"
-            v-bind="page.links[0]"
+            v-if="github"
+            label="Voir mon GitHub"
+            :to="github"
+            target="_blank"
+            icon="i-simple-icons-github"
+            color="neutral"
+            variant="outline"
           />
           <AppButton
+            label="Me contacter"
             :to="`mailto:${portfolioData.profile.email}`"
-            v-bind="page.links[1]"
+            icon="i-lucide-mail"
           />
         </div>
       </template>
