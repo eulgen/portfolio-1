@@ -27,6 +27,7 @@
     "LOGOUT": "Vous êtes déconnecté",
     "UPLOAD": "Fichier importé. Pensez à enregistrer.",
     "REORDER": "Ordre mis à jour",
+    "CONTACT": "Message envoyé. Merci, je vous réponds rapidement.",
     "DEFAULT": "Opération réussie"
   },
   "fields": {
@@ -44,6 +45,7 @@
     "icon": "Icône",
     "image": "Image",
     "location": "Localisation",
+    "message": "Message",
     "logo": "Logo",
     "name": "Nom",
     "network": "Réseau",
@@ -54,6 +56,7 @@
     "position": "Poste",
     "role": "Titre",
     "start": "Date de début",
+    "subject": "Objet",
     "tags": "Mots-clés",
     "title": "Titre",
     "url": "Lien"

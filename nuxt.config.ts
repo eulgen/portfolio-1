@@ -34,6 +34,7 @@ export default defineNuxtConfig({
     '/api/admin/**': { proxy: `${apiUrl}/api/admin/**` },
     '/api/files/**': { proxy: `${apiUrl}/api/files/**` },
     '/api/portfolio': { proxy: `${apiUrl}/api/portfolio` },
+    '/api/contact': { proxy: `${apiUrl}/api/contact` },
     '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/admin': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/login': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }

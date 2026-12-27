@@ -1,62 +1,66 @@
-# Nuxt Portfolio Template
+# Portfolio : frontend
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Site public du portfolio et tableau de bord d'administration.
 
-Use this template to create your own portfolio with [Nuxt UI](https://ui.nuxt.com).
+Nuxt 4 (rendu serveur) · Nuxt UI · Tailwind CSS · pnpm
 
-- [Live demo](https://portfolio-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+## Démarrer en local
 
-<a href="https://portfolio-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/portfolio-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/portfolio-light.png">
-    <img alt="Nuxt Portfolio Template" src="https://ui.nuxt.com/assets/templates/nuxt/portfolio-light.png">
-  </picture>
-</a>
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- -t ui/portfolio
-```
-
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=portfolio&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fportfolio&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fportfolio-dark.png&demo-url=https%3A%2F%2Fportfolio-template.nuxt.dev%2F&demo-title=Nuxt%20Portfolio%20Template&demo-description=A%20sleek%20portfolio%20template%20to%20showcase%20your%20work%2C%20skills%20and%20blog%20powered%20by%20Nuxt%20Content.)
-
-## Setup
-
-Make sure to install the dependencies:
+Prérequis : Node 24, pnpm (`corepack enable`) et le backend lancé sur http://localhost:8080.
 
 ```bash
 pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
+cp .env.example .env
 pnpm dev
 ```
 
-## Production
+Le site est sur http://localhost:3000.
 
-Build the application for production:
+## Variables d'environnement
+
+| Variable | Rôle | Lue |
+|---|---|---|
+| `API_URL` | Cible du relais `/api` | à la compilation |
+| `NUXT_API_URL` | Adresse du backend pour le rendu serveur | à l'exécution |
+| `NUXT_PUBLIC_SITE_URL` | Adresse publique du site (référencement) ; vide : déduite de la requête | à l'exécution |
+
+Les adresses s'écrivent sans `/` final. Si le backend change d'adresse, il faut recompiler.
+
+## Pages
+
+| Adresse | Contenu |
+|---|---|
+| `/`, `/projets`, `/contact` | Site public |
+| `/login` | Connexion |
+| `/admin/**` | Dashboard : profil, langages et frameworks, expériences, projets |
+| `/robots.txt`, `/sitemap.xml` | Générés par `server/routes` |
+
+## Fonctionnement
+
+- **Données** : tout le contenu vient de l'API. Si elle est injoignable, le site affiche « Contenu indisponible ».
+- **Relais** : le navigateur appelle `/api/...` sur le site, qui transmet au backend (`routeRules` de `nuxt.config.ts`). Toute nouvelle route d'API doit y être ajoutée.
+- **Appels à l'API** : passer par `$api` (`app/plugins/api.ts`), qui affiche erreurs et succès en toast. Les textes sont dans `app/utils/messages.json`.
+- **Connexion** : l'access token reste en mémoire, le refresh token est un cookie HttpOnly (`app/composables/useAuth.ts`).
+- **Loader** : affiché tant que la page et ses images ne sont pas chargées.
+
+## Référencement
+
+- Titres et descriptions : `app/utils/seo.ts`.
+- Image de partage : `public/og.jpg` (1200 × 630). Elle est fixe, comme les textes : à mettre à jour si le profil change.
+- Toute nouvelle page publique doit être ajoutée à `server/routes/sitemap.xml.ts`.
+
+## Vérifications
 
 ```bash
+pnpm lint
+pnpm typecheck
 pnpm build
 ```
 
-Locally preview production build:
+## Docker
 
-```bash
-pnpm preview
-```
+L'image se construit avec le `Dockerfile` de ce dossier, ou avec le `compose.yaml` situé à côté des dossiers `backend` et `frontend`. La compilation demande plusieurs gigaoctets de mémoire.
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Déploiement (Render)
 
-## Renovate integration
-
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+Créer un service web à partir de ce dépôt (langage Docker) avec `API_URL` et `NUXT_API_URL` (adresse du backend), puis `NUXT_PUBLIC_SITE_URL`.
